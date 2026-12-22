@@ -1184,6 +1184,728 @@ body::before {
 }
 
 /* --------------------------------------------------------------------------
+   Oyun sayfasi ust bar: geri donus baglantisi
+   -------------------------------------------------------------------------- */
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    min-width: 0;
+}
+
+.back-link {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 40px;
+    padding: 0 14px 0 10px;
+    border-radius: 12px;
+    border: 1px solid var(--stroke);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.back-link svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+}
+
+.back-link:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.back-link:active {
+    transform: scale(0.97);
+}
+
+.back-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Ana sayfa
+   -------------------------------------------------------------------------- */
+
+.page-home {
+    padding-bottom: 40px;
+}
+
+.app--home {
+    max-width: 1080px;
+    gap: 24px;
+}
+
+.home-topbar {
+    padding: 12px 14px 12px 16px;
+    border-radius: 22px;
+    background: rgba(12, 22, 46, 0.72);
+    border: 1px solid var(--stroke);
+    box-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.brand--link {
+    color: inherit;
+    text-decoration: none;
+    border-radius: 14px;
+}
+
+.brand--link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 6px;
+}
+
+.menu {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.menu-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.menu-link svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+}
+
+.menu-link:hover:not(.is-active):not(.is-locked) {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.menu-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.menu-link.is-active {
+    color: var(--accent-ink);
+    font-weight: 700;
+    background: linear-gradient(135deg, #d9ff66 0%, #a4f449 60%, #74e8ff 150%);
+    box-shadow: 0 8px 20px -10px rgba(198, 255, 61, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.menu-link.is-locked {
+    color: var(--muted-2);
+    opacity: 0.62;
+    cursor: not-allowed;
+}
+
+.menu-divider {
+    width: 1px;
+    height: 18px;
+    margin: 0 5px;
+    background: var(--stroke-strong);
+}
+
+.home-main {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.home-hero {
+    padding: 8px 6px 0;
+}
+
+.home-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.home-kicker::before {
+    content: "";
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+}
+
+.home-title {
+    margin-top: 12px;
+    font-family: var(--font-display);
+    font-size: clamp(32px, 5.2vw, 50px);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+}
+
+.home-title em {
+    font-style: normal;
+    color: var(--accent);
+}
+
+.home-lead {
+    margin-top: 12px;
+    max-width: 620px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--muted);
+}
+
+/* --- Lig kartlari --- */
+
+.league-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+}
+
+.league-card {
+    --league-accent: #c6ff3d;
+    --league-rgb: 198, 255, 61;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+        "top"
+        "emblem"
+        "body"
+        "foot";
+    grid-template-rows: auto auto 1fr auto;
+    min-height: 396px;
+    padding: 22px 22px 20px;
+    border-radius: 26px;
+    border: 1px solid var(--stroke-strong);
+    overflow: hidden;
+    text-align: left;
+    text-decoration: none;
+    color: var(--text);
+    font-family: var(--font-body);
+    background: linear-gradient(180deg, rgba(24, 40, 78, 0.88) 0%, rgba(9, 16, 34, 0.95) 100%);
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+}
+
+.league-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(115% 62% at 50% 0%, rgba(var(--league-rgb), 0.24) 0%, transparent 64%);
+}
+
+.league-card::after {
+    content: "";
+    position: absolute;
+    top: -84px;
+    right: -84px;
+    z-index: -1;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 0 0 34px rgba(255, 255, 255, 0.018), 0 0 0 68px rgba(255, 255, 255, 0.012);
+    pointer-events: none;
+}
+
+.league-card--ucl {
+    --league-accent: #c6ff3d;
+    --league-rgb: 198, 255, 61;
+}
+
+.league-card--uel {
+    --league-accent: #ffb648;
+    --league-rgb: 255, 158, 66;
+}
+
+.league-card--uecl {
+    --league-accent: #56f0c0;
+    --league-rgb: 64, 224, 190;
+}
+
+.league-card.is-live {
+    border-color: rgba(var(--league-rgb), 0.42);
+}
+
+.league-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(var(--league-rgb), 0.62);
+    box-shadow: 0 36px 74px -26px rgba(0, 0, 0, 0.85), 0 0 64px -26px rgba(var(--league-rgb), 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.league-card:active {
+    transform: translateY(-2px) scale(0.99);
+}
+
+.league-card:focus-visible {
+    outline: 3px solid var(--league-accent);
+    outline-offset: 3px;
+}
+
+.league-card.is-locked {
+    cursor: not-allowed;
+    opacity: 0.72;
+    filter: saturate(0.5);
+}
+
+.league-card.is-locked:hover {
+    transform: translateY(-2px);
+    border-color: var(--stroke-strong);
+    box-shadow: var(--shadow-card);
+}
+
+.league-card.is-locked:active {
+    transform: translateY(0) scale(0.995);
+}
+
+.league-card__top {
+    grid-area: top;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.league-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 26px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.league-pill--live {
+    color: var(--accent-ink);
+    background: var(--league-accent);
+    box-shadow: 0 8px 18px -10px rgba(var(--league-rgb), 0.8);
+}
+
+.league-pill--soon {
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--stroke);
+}
+
+.league-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: livePulse 1.6s ease-in-out infinite;
+}
+
+.league-no {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--muted-2);
+}
+
+.league-emblem {
+    --emblem-pad: 12px;
+    position: relative;
+    grid-area: emblem;
+    justify-self: start;
+    width: 104px;
+    height: 104px;
+    margin-top: 22px;
+    border-radius: 26px;
+    background: linear-gradient(160deg, #ffffff 0%, #eef3ff 100%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 18px 36px -16px rgba(var(--league-rgb), 0.6), 0 10px 22px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 #ffffff;
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.league-logo {
+    position: absolute;
+    top: var(--emblem-pad);
+    left: var(--emblem-pad);
+    width: calc(100% - (var(--emblem-pad) * 2));
+    height: calc(100% - (var(--emblem-pad) * 2));
+    display: block;
+    object-fit: contain;
+}
+
+.league-card:hover .league-emblem {
+    transform: scale(1.05) rotate(-2deg);
+}
+
+.league-card.is-locked:hover .league-emblem {
+    transform: none;
+}
+
+.league-card__body {
+    grid-area: body;
+    display: flex;
+    flex-direction: column;
+    margin-top: 20px;
+    min-width: 0;
+}
+
+.league-eyebrow {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+}
+
+.league-title {
+    display: block;
+    margin-top: 7px;
+    font-family: var(--font-display);
+    font-size: clamp(26px, 2.7vw, 33px);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: 0.02em;
+    color: var(--text);
+}
+
+.league-desc {
+    display: block;
+    margin-top: 10px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.league-card__foot {
+    grid-area: foot;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--stroke);
+}
+
+.league-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.league-meta strong {
+    margin-right: 2px;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.league-meta--soon {
+    font-weight: 600;
+    color: var(--muted-2);
+}
+
+.league-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 15px 0 17px;
+    border-radius: 13px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--accent-ink);
+    background: linear-gradient(135deg, #d9ff66 0%, #9cf24a 55%, #74e8ff 140%);
+    box-shadow: 0 12px 26px -12px rgba(var(--league-rgb), 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transition: filter 0.2s ease;
+}
+
+.league-cta svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    transition: transform 0.2s ease;
+}
+
+.league-card:hover .league-cta svg {
+    transform: translateX(3px);
+}
+
+.league-card.is-locked .league-cta {
+    gap: 7px;
+    color: var(--muted);
+    font-size: 12.5px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--stroke);
+    box-shadow: none;
+}
+
+.league-card.is-locked .league-cta svg {
+    width: 15px;
+    height: 15px;
+    transform: none;
+}
+
+/* --- Nasil oynanir --- */
+
+.home-how {
+    padding: 20px 22px 22px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--stroke);
+}
+
+.how-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.how-list {
+    list-style: none;
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.how-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.how-no {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(198, 255, 61, 0.1);
+    border: 1px solid rgba(198, 255, 61, 0.26);
+}
+
+.how-list strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.how-text {
+    display: block;
+    margin-top: 3px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--muted);
+}
+
+/* --- Bildirim --- */
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    z-index: 80;
+    max-width: calc(100vw - 32px);
+    padding: 12px 18px;
+    border-radius: 14px;
+    text-align: center;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    background: rgba(11, 20, 40, 0.95);
+    border: 1px solid rgba(198, 255, 61, 0.35);
+    box-shadow: 0 22px 50px -18px rgba(0, 0, 0, 0.85), 0 0 36px -18px rgba(198, 255, 61, 0.5);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transform: translate(-50%, 14px);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.toast.is-show {
+    animation: toastIn 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes livePulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.75); }
+}
+
+@keyframes toastIn {
+    0% { opacity: 0; transform: translate(-50%, 14px); }
+    9%, 86% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, 8px); }
+}
+
+/* --- Ana sayfa duyarli tasarim --- */
+
+@media (max-width: 900px) {
+    .league-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .league-card {
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas:
+            "top top"
+            "emblem body"
+            "foot foot";
+        grid-template-rows: auto auto auto;
+        column-gap: 18px;
+        row-gap: 0;
+        min-height: 0;
+        padding: 20px;
+    }
+
+    .league-emblem {
+        --emblem-pad: 10px;
+        width: 78px;
+        height: 78px;
+        margin-top: 16px;
+        border-radius: 22px;
+    }
+
+    .league-card__body {
+        margin-top: 16px;
+    }
+
+    .league-card__foot {
+        margin-top: 16px;
+    }
+
+    .how-list {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+}
+
+@media (max-width: 700px) {
+    .home-topbar {
+        padding: 12px;
+    }
+
+    .home-topbar .brand-text p {
+        font-size: 10px;
+    }
+
+    .menu {
+        width: 100%;
+    }
+
+    .menu-divider {
+        display: none;
+    }
+
+    .menu-link {
+        height: 34px;
+        padding: 0 12px;
+        font-size: 12.5px;
+    }
+
+    .home-how {
+        padding: 16px 16px 18px;
+    }
+}
+
+@media (max-width: 520px) {
+    .league-card {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "top"
+            "emblem"
+            "body"
+            "foot";
+        padding: 18px;
+    }
+
+    .league-emblem {
+        --emblem-pad: 9px;
+        width: 68px;
+        height: 68px;
+        margin-top: 16px;
+        border-radius: 19px;
+    }
+
+    .league-card__body {
+        margin-top: 14px;
+    }
+
+    .league-title {
+        font-size: 28px;
+    }
+
+    .back-link {
+        height: 36px;
+        padding: 0 12px 0 9px;
+        font-size: 12.5px;
+    }
+}
+
+/* --------------------------------------------------------------------------
    Hareket azaltma
    -------------------------------------------------------------------------- */
 

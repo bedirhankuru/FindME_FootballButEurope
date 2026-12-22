@@ -1,10 +1,10 @@
-# FindME Football — UCL Futbolcu Bulmacası
+# FindME Football — Futbolcu Tahmin Oyunu
 
-UEFA Champions League 2026/27 kadrolarındaki futbolcuları; fotoğraf, ülke bayrağı, oynadığı mevkiler, aktif takımı ve kullandığı ayak ipuçlarından tahmin etmeye dayalı statik web oyunu.
+UEFA kulüp turnuvalarındaki futbolcuları; fotoğraf, ülke bayrağı, oynadığı mevkiler, aktif takımı ve kullandığı ayak ipuçlarından tahmin etmeye dayalı statik web oyunu. Açılışta lig seçim ekranı (`index.html`) gelir; şu an aktif olan tek lig UEFA Champions League 2026/27 modudur (`ucl.html`).
 
 ## Çalıştırma
 
-Kurulum veya derleme adımı yoktur. `index.html` dosyasını tarayıcıda açmak yeterlidir (GitHub Pages gibi statik bir ortamda da doğrudan çalışır).
+Kurulum veya derleme adımı yoktur. `index.html` dosyasını tarayıcıda açmak yeterlidir (GitHub Pages gibi statik bir ortamda da doğrudan çalışır). Ana sayfadaki **UCL** kartı oyunu açar; oyun ekranındaki **Ligler** bağlantısıyla ana sayfaya dönülür.
 
 ## Nasıl oynanır?
 
@@ -44,12 +44,15 @@ Script; oyuncunun aktif kulübünü Transfermarkt profilindeki "Current club" bi
 ## Dosya yapısı
 
 ```
-index.html              Oyun arayüzü
-style.css               Tema, kart düzeni, mobil uyum, animasyonlar
+index.html              Ana sayfa (lig kartları, oyuncu/takım sayacı, "yakında" bildirimi)
+ucl.html                UCL 2026/27 oyun arayüzü
+home.js                 Ana sayfa mantığı (sayaçlar, kilitli lig bildirimi)
+style.css               Tema, ana sayfa ve oyun düzeni, mobil uyum, animasyonlar
 main.js                 Oyun mantığı (tahmin kontrolü, skor, tur akışı, konfeti)
 data/players.js         Otomatik üretilen oyuncu verisi (window.FOOTBALL_DATA)
 img_players/            Transfermarkt oyuncu fotoğrafları (script indirir)
 img_countries/          Ülke bayrakları (ISO 3166-1 alpha-2 dosya adları)
+img_leagues/            UEFA turnuva logoları (UCL, Avrupa Ligi, Konferans Ligi)
 uclTeams_img/           2026/27 UCL takım logoları
 tools/fetch-data.ps1    Transfermarkt veri toplama scripti
 tools/cache/            Geçici sayfa önbelleği (git'e gönderilmez)

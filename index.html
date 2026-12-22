@@ -3,179 +3,178 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FindME Football | UCL Futbolcu Bulmacası</title>
-    <meta name="description" content="UEFA Champions League 2026/27 futbolcularını fotoğraf, ülke, mevki, takım ve ayak ipuçlarından tahmin et.">
+    <title>FindME Football | Futbolcu Tahmin Oyunu</title>
+    <meta name="description" content="UEFA kulüp turnuvalarındaki futbolcuları fotoğraf, ülke, mevki, takım ve ayak ipuçlarından tahmin et. Ligini seç ve oynamaya başla.">
     <meta name="theme-color" content="#050912">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23c6ff3d'/%3E%3Ccircle cx='50' cy='50' r='28' fill='%230b1224'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <div class="app">
-        <header class="topbar">
-            <div class="brand">
-                <div class="brand-mark" aria-hidden="true">
+<body class="page-home">
+    <div class="app app--home">
+        <header class="topbar home-topbar">
+            <a class="brand brand--link" href="index.html" aria-label="FindME Football ana sayfa">
+                <span class="brand-mark" aria-hidden="true">
                     <svg viewBox="0 0 24 24">
                         <circle cx="12" cy="12" r="10" fill="#fff"/>
                         <path d="M12 6.6l4.1 3-1.6 4.8h-5L7.9 9.6 12 6.6z" fill="#0b1224"/>
                         <path d="M12 2.2v4.4M20.9 8.8l-4.3 2.8M18.3 19.4l-2.5-4.4M5.7 19.4l2.5-4.4M3.1 8.8l4.3 2.8" stroke="#0b1224" stroke-width="1.7" stroke-linecap="round" fill="none"/>
                     </svg>
-                </div>
+                </span>
                 <div class="brand-text">
                     <h1>FindME <em>Football</em></h1>
-                    <p>UCL 2026/27 · Futbolcu Bulmacası</p>
+                    <p>Futbolcu Tahmin Oyunu</p>
                 </div>
-            </div>
+            </a>
 
-            <div class="stats" aria-label="Oyun istatistikleri">
-                <div class="stat">
-                    <span class="stat-label">Soru</span>
-                    <span class="stat-value" id="statProgress">0 / 0</span>
-                </div>
-                <div class="stat">
-                    <span class="stat-label">Skor</span>
-                    <span class="stat-value" id="statScore">0</span>
-                </div>
-                <div class="stat stat--streak" id="streakStat">
-                    <span class="stat-label">Seri</span>
-                    <span class="stat-value" id="statStreak">0</span>
-                </div>
-            </div>
+            <nav class="menu" aria-label="Ana menü">
+                <a class="menu-link is-active" href="index.html" aria-current="page">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/>
+                        <rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/>
+                        <rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/>
+                        <rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>
+                    </svg>
+                    Ligler
+                </a>
+                <span class="menu-divider" aria-hidden="true"></span>
+                <a class="menu-link" href="ucl.html">UCL</a>
+                <button class="menu-link is-locked" type="button" data-locked="Avrupa Ligi" aria-disabled="true">Avrupa Ligi</button>
+                <button class="menu-link is-locked" type="button" data-locked="Konferans Ligi" aria-disabled="true">Konferans Ligi</button>
+            </nav>
         </header>
 
-        <main class="stage">
-            <section class="puzzle-card" id="puzzleCard" aria-label="Futbolcu bulmaca kartı">
-                <div class="photo-panel">
-                    <div class="photo-frame">
-                        <img id="playerPhoto" src="" alt="Gizemli futbolcu" draggable="false">
-                    </div>
-                    <span class="photo-tag" id="photoTag">Gizemli Futbolcu</span>
-                    <div class="answer-card" id="answerCard" hidden>
-                        <div class="answer-info">
-                            <strong class="answer-name" id="answerName"></strong>
-                            <span class="answer-meta" id="answerMeta"></span>
-                        </div>
-                        <a class="answer-link" id="answerLink" href="#" target="_blank" rel="noopener noreferrer">Transfermarkt ↗</a>
-                    </div>
-                </div>
-
-                <div class="clues">
-                    <div class="clue clue--country">
-                        <span class="clue-label">Ülke</span>
-                        <div class="clue-body">
-                            <img class="clue-flag" id="clueCountry" src="" alt="">
-                        </div>
-                    </div>
-
-                    <div class="clue clue--position">
-                        <span class="clue-label">Oynadığı Mevkiler</span>
-                        <div class="clue-body">
-                            <div class="pos-wrap">
-                                <div class="pos-main">
-                                    <span class="pos-code" id="cluePosCode"></span>
-                                    <span class="pos-name" id="cluePosName"></span>
-                                </div>
-                                <span class="pos-alt" id="cluePosAlt" hidden></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="clue clue--club">
-                        <span class="clue-label">Oynadığı Takım</span>
-                        <div class="clue-body">
-                            <div class="club-tile">
-                                <img class="clue-club" id="clueClub" src="" alt="">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="clue clue--foot">
-                        <span class="clue-label">Kullandığı Ayak</span>
-                        <div class="clue-body">
-                            <span class="foot-code" id="clueFootCode"></span>
-                            <span class="foot-name" id="clueFootName"></span>
-                        </div>
-                    </div>
-                </div>
+        <main class="home-main">
+            <section class="home-hero">
+                <span class="home-kicker">Ligini seç · Tahmin et · Öğren</span>
+                <h2 class="home-title">Hangi ligde <em>sahasın?</em></h2>
+                <p class="home-lead">Fotoğrafa ve ipuçlarına bak; ülke, mevki, aktif takım ve ayak bilgisinden futbolcuyu bul. Başlamak için aşağıdan bir lig seç.</p>
             </section>
 
-            <section class="play-area" aria-label="Tahmin alanı">
-                <form class="guess-form" id="guessForm" autocomplete="off" novalidate>
-                    <div class="guess-field">
-                        <svg class="guess-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                            <circle cx="12" cy="8" r="3.6"/>
-                            <path d="M4.8 19.2c1.5-3 4.1-4.4 7.2-4.4s5.7 1.4 7.2 4.4"/>
-                        </svg>
-                        <input
-                            class="guess-input"
-                            id="guessInput"
-                            type="text"
-                            name="guess"
-                            placeholder="Futbolcunun adını yaz..."
-                            aria-label="Futbolcunun adı"
-                            maxlength="60"
-                            spellcheck="false"
-                            autocapitalize="words"
-                            autocorrect="off"
-                            autocomplete="off"
-                        >
+            <section class="league-grid" aria-label="Ligler">
+                <a class="league-card league-card--ucl is-live" href="ucl.html" aria-label="UCL - UEFA Champions League modunu aç">
+                    <div class="league-card__top">
+                        <span class="league-pill league-pill--live"><i class="league-dot" aria-hidden="true"></i>Aktif</span>
+                        <span class="league-no" aria-hidden="true">01</span>
                     </div>
-                    <button class="arrow-btn" id="primaryBtn" type="button" aria-label="Tahmini gönder" title="Tahmini gönder">
-                        <svg viewBox="0 0 72 36" aria-hidden="true">
-                            <path d="M4 12h34V4l30 14-30 14v-8H4z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                        </svg>
-                    </button>
-                </form>
 
-                <div class="play-footer">
-                    <div class="feedback" id="feedback" data-state="neutral" role="status" aria-live="polite">
-                        <span class="feedback-icon" id="feedbackIcon" aria-hidden="true">i</span>
-                        <span class="feedback-text">
-                            <strong id="feedbackMain"></strong>
-                            <span id="feedbackSub"></span>
+                    <div class="league-emblem" aria-hidden="true">
+                        <img class="league-logo" src="img_leagues/uefa-champions-league.png" alt="" width="960" height="913">
+                    </div>
+
+                    <div class="league-card__body">
+                        <span class="league-eyebrow">UEFA Champions League</span>
+                        <h3 class="league-title">UCL</h3>
+                        <p class="league-desc">Avrupa'nın en büyük kulüp sahnesi. 36 takımın yıldızlarından kaçını tanıyorsun?</p>
+                    </div>
+
+                    <div class="league-card__foot">
+                        <div class="league-meta">
+                            <span><strong id="uclPlayers">969</strong> oyuncu</span>
+                            <span><strong id="uclTeams">36</strong> takım</span>
+                        </div>
+                        <span class="league-cta">
+                            Oyna
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h13M12 5l7 7-7 7"/>
+                            </svg>
                         </span>
                     </div>
-                    <button class="ghost-btn" id="revealBtn" type="button">Cevabı göster</button>
-                </div>
+                </a>
+
+                <button class="league-card league-card--uel is-locked" type="button" data-locked="Avrupa Ligi" aria-disabled="true">
+                    <span class="league-card__top">
+                        <span class="league-pill league-pill--soon">Yakında</span>
+                        <span class="league-no" aria-hidden="true">02</span>
+                    </span>
+
+                    <span class="league-emblem" aria-hidden="true">
+                        <img class="league-logo" src="img_leagues/uefa-europa-league.png" alt="" width="960" height="1402">
+                    </span>
+
+                    <span class="league-card__body">
+                        <span class="league-eyebrow">UEFA Europa League</span>
+                        <span class="league-title">Avrupa Ligi</span>
+                        <span class="league-desc">İkinci kulvar da yolda. Oyuncu verileri eklendiğinde buradan oynayabileceksin.</span>
+                    </span>
+
+                    <span class="league-card__foot">
+                        <span class="league-meta league-meta--soon">Veriler hazırlanıyor</span>
+                        <span class="league-cta">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/>
+                                <path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/>
+                            </svg>
+                            Çok yakında
+                        </span>
+                    </span>
+                </button>
+
+                <button class="league-card league-card--uecl is-locked" type="button" data-locked="Konferans Ligi" aria-disabled="true">
+                    <span class="league-card__top">
+                        <span class="league-pill league-pill--soon">Yakında</span>
+                        <span class="league-no" aria-hidden="true">03</span>
+                    </span>
+
+                    <span class="league-emblem" aria-hidden="true">
+                        <img class="league-logo" src="img_leagues/uefa-conference-league.png" alt="" width="960" height="952">
+                    </span>
+
+                    <span class="league-card__body">
+                        <span class="league-eyebrow">UEFA Conference League</span>
+                        <span class="league-title">Konferans Ligi</span>
+                        <span class="league-desc">Üçüncü kulvar için de aynı heyecan geliyor. Takipte kal, çok yakında burada.</span>
+                    </span>
+
+                    <span class="league-card__foot">
+                        <span class="league-meta league-meta--soon">Veriler hazırlanıyor</span>
+                        <span class="league-cta">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/>
+                                <path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/>
+                            </svg>
+                            Çok yakında
+                        </span>
+                    </span>
+                </button>
+            </section>
+
+            <section class="home-how" aria-labelledby="howTitle">
+                <h2 class="how-title" id="howTitle">Nasıl oynanır?</h2>
+                <ol class="how-list">
+                    <li>
+                        <span class="how-no" aria-hidden="true">1</span>
+                        <div>
+                            <strong>Fotoğrafa bak</strong>
+                            <span class="how-text">Gizemli futbolcunun yüzü tek ipucun değil; diğer işaretleri de birleştir.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="how-no" aria-hidden="true">2</span>
+                        <div>
+                            <strong>İpuçlarını oku</strong>
+                            <span class="how-text">Ülke bayrağı, oynadığı mevkiler, aktif takımı ve kullandığı ayak yanında.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="how-no" aria-hidden="true">3</span>
+                        <div>
+                            <strong>İsmini yaz</strong>
+                            <span class="how-text">Doğru tahmin skoru ve seriyi artırır. Takılırsan cevabı gösterebilirsin.</span>
+                        </div>
+                    </li>
+                </ol>
             </section>
         </main>
 
         <footer class="footer">
-            Veri kaynağı: <a href="https://www.transfermarkt.com" target="_blank" rel="noopener noreferrer">Transfermarkt</a><span id="dataStamp"></span>
-            · UEFA Champions League 2026/27 · Fotoğraf ve logolar ilgili hak sahiplerine aittir.
+            Veri kaynağı: <a href="https://www.transfermarkt.com" target="_blank" rel="noopener noreferrer">Transfermarkt</a>
+            · UEFA kulüp turnuvaları · Fotoğraf ve logolar ilgili hak sahiplerine aittir.
         </footer>
     </div>
 
-    <div class="end-screen" id="endScreen" hidden>
-        <div class="end-card" role="dialog" aria-modal="true" aria-labelledby="endTitle">
-            <div class="end-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/>
-                    <path d="M8 5H5.5a2.5 2.5 0 0 0 2.5 4.5M16 5h2.5A2.5 2.5 0 0 1 16 9.5M12 13v4M8.5 20h7M10 17h4v3"/>
-                </svg>
-            </div>
-            <h2 id="endTitle">Tur Tamamlandı!</h2>
-            <p id="endSummary"></p>
-            <div class="end-stats">
-                <div class="end-stat">
-                    <b id="endScore">0</b>
-                    <span>Doğru</span>
-                </div>
-                <div class="end-stat">
-                    <b id="endAccuracy">0%</b>
-                    <span>İsabet</span>
-                </div>
-                <div class="end-stat">
-                    <b id="endBest">0</b>
-                    <span>En İyi Seri</span>
-                </div>
-            </div>
-            <button class="restart-btn" id="restartBtn" type="button">Yeni Tur Başlat</button>
-        </div>
-    </div>
-
-    <canvas id="confetti" aria-hidden="true"></canvas>
+    <div class="toast" id="homeToast" role="status" aria-live="polite" hidden></div>
 
     <script src="data/players.js"></script>
-    <script src="main.js"></script>
+    <script src="home.js"></script>
 </body>
 </html>
