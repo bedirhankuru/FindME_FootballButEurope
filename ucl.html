@@ -35,19 +35,34 @@
                 </div>
             </div>
 
-            <div class="stats" aria-label="Oyun istatistikleri">
-                <div class="stat">
-                    <span class="stat-label">Soru</span>
-                    <span class="stat-value" id="statProgress">0 / 0</span>
+            <div class="topbar-right">
+                <div class="stats" aria-label="Oyun istatistikleri">
+                    <div class="stat">
+                        <span class="stat-label">Soru</span>
+                        <span class="stat-value" id="statProgress">0 / 0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Skor</span>
+                        <span class="stat-value" id="statScore">0</span>
+                    </div>
+                    <div class="stat stat--streak" id="streakStat">
+                        <span class="stat-label">Seri</span>
+                        <span class="stat-value" id="statStreak">0</span>
+                    </div>
                 </div>
-                <div class="stat">
-                    <span class="stat-label">Skor</span>
-                    <span class="stat-value" id="statScore">0</span>
-                </div>
-                <div class="stat stat--streak" id="streakStat">
-                    <span class="stat-label">Seri</span>
-                    <span class="stat-value" id="statStreak">0</span>
-                </div>
+
+                <button class="achievements-btn" id="achievementsBtn" type="button" aria-haspopup="dialog" aria-controls="achievementsModal" title="Başarıları görüntüle">
+                    <span class="ach-btn-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/>
+                            <path d="M8 5H5.5a2.5 2.5 0 0 0 2.5 4.5M16 5h2.5A2.5 2.5 0 0 1 16 9.5M12 13v4M8.5 20h7M10 17h4v3"/>
+                        </svg>
+                    </span>
+                    <span class="ach-btn-text">
+                        <span class="ach-btn-label">Başarılar</span>
+                        <span class="ach-btn-count" id="achievementsCount">0 / 3</span>
+                    </span>
+                </button>
             </div>
         </header>
 
@@ -129,32 +144,7 @@
             </section>
 
             <section class="play-area" aria-label="Tahmin alanı">
-                <form class="guess-form" id="guessForm" autocomplete="off" novalidate>
-                    <div class="guess-field">
-                        <svg class="guess-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                            <circle cx="12" cy="8" r="3.6"/>
-                            <path d="M4.8 19.2c1.5-3 4.1-4.4 7.2-4.4s5.7 1.4 7.2 4.4"/>
-                        </svg>
-                        <input
-                            class="guess-input"
-                            id="guessInput"
-                            type="text"
-                            name="guess"
-                            placeholder="Futbolcunun adını yaz..."
-                            aria-label="Futbolcunun adı"
-                            maxlength="60"
-                            spellcheck="false"
-                            autocapitalize="words"
-                            autocorrect="off"
-                            autocomplete="off"
-                        >
-                    </div>
-                    <button class="arrow-btn" id="primaryBtn" type="button" aria-label="Tahmini gönder" title="Tahmini gönder">
-                        <svg viewBox="0 0 72 36" aria-hidden="true">
-                            <path d="M4 12h34V4l30 14-30 14v-8H4z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                        </svg>
-                    </button>
-                </form>
+                <div class="options-panel" id="optionsPanel" role="group" aria-label="Cevap seçenekleri"></div>
 
                 <div class="play-footer">
                     <div class="feedback" id="feedback" data-state="neutral" role="status" aria-live="polite">
@@ -164,7 +154,14 @@
                             <span id="feedbackSub"></span>
                         </span>
                     </div>
-                    <button class="ghost-btn" id="revealBtn" type="button">Cevabı göster</button>
+                    <div class="play-actions">
+                        <button class="ghost-btn" id="revealBtn" type="button">Cevabı göster</button>
+                        <button class="arrow-btn" id="primaryBtn" type="button" aria-label="Sonraki soru" title="Sonraki soru" hidden>
+                            <svg viewBox="0 0 72 36" aria-hidden="true">
+                                <path d="M4 12h34V4l30 14-30 14v-8H4z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </section>
         </main>
@@ -200,6 +197,49 @@
                 </div>
             </div>
             <button class="restart-btn" id="restartBtn" type="button">Yeni Tur Başlat</button>
+        </div>
+    </div>
+
+    <div class="modal-screen" id="achievementsModal" hidden>
+        <div class="ach-modal-card" role="dialog" aria-modal="true" aria-labelledby="achievementsTitle" aria-describedby="achievementsSummary">
+            <button class="modal-close" id="achievementsCloseBtn" type="button" aria-label="Başarılar penceresini kapat">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18"/>
+                </svg>
+            </button>
+            <div class="ach-modal-head">
+                <div class="ach-modal-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/>
+                        <path d="M8 5H5.5a2.5 2.5 0 0 0 2.5 4.5M16 5h2.5A2.5 2.5 0 0 1 16 9.5M12 13v4M8.5 20h7M10 17h4v3"/>
+                    </svg>
+                </div>
+                <div class="ach-modal-heading">
+                    <span class="ach-kicker">Başarı Panosu</span>
+                    <h2 id="achievementsTitle">Başarılar</h2>
+                    <p id="achievementsSummary">0 / 3 tamamlandı</p>
+                </div>
+            </div>
+            <div class="ach-overall" aria-hidden="true"><span id="achievementsOverallBar"></span></div>
+            <p class="ach-complete-banner" id="achievementsComplete" hidden></p>
+            <div class="ach-list" id="achievementsList"></div>
+            <p class="ach-footnote">İlerleme her seviyedeki en iyi serine göre hesaplanır. <strong>Cevabı göster</strong> seriyi sıfırlar.</p>
+        </div>
+    </div>
+
+    <div class="modal-screen modal-screen--unlock" id="achievementUnlock" hidden>
+        <div class="ach-unlock-card" id="unlockCard" role="alertdialog" aria-modal="true" aria-labelledby="unlockTitle" aria-describedby="unlockDesc">
+            <span class="ach-kicker" id="unlockKicker">Başarı Tamamlandı!</span>
+            <div class="ach-unlock-medal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/>
+                    <path d="M8 5H5.5a2.5 2.5 0 0 0 2.5 4.5M16 5h2.5A2.5 2.5 0 0 1 16 9.5M12 13v4M8.5 20h7M10 17h4v3"/>
+                </svg>
+            </div>
+            <h2 id="unlockTitle"></h2>
+            <p id="unlockDesc"></p>
+            <div class="ach-unlock-count" id="unlockCount"></div>
+            <button class="restart-btn ach-continue-btn" id="unlockCloseBtn" type="button">Devam Et</button>
         </div>
     </div>
 

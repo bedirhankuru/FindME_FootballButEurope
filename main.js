@@ -156,8 +156,7 @@
         clueClub: $('clueClub'),
         clueFootCode: $('clueFootCode'),
         clueFootName: $('clueFootName'),
-        form: $('guessForm'),
-        input: $('guessInput'),
+        optionsPanel: $('optionsPanel'),
         primaryBtn: $('primaryBtn'),
         feedback: $('feedback'),
         feedbackIcon: $('feedbackIcon'),
@@ -182,7 +181,22 @@
         difficultyNoteText: $('difficultyNoteText'),
         difficultyTip: $('difficultyTip'),
         difficultyTipTitle: $('difficultyTipTitle'),
-        difficultyTipText: $('difficultyTipText')
+        difficultyTipText: $('difficultyTipText'),
+        achievementsBtn: $('achievementsBtn'),
+        achievementsCount: $('achievementsCount'),
+        achievementsModal: $('achievementsModal'),
+        achievementsCloseBtn: $('achievementsCloseBtn'),
+        achievementsSummary: $('achievementsSummary'),
+        achievementsOverallBar: $('achievementsOverallBar'),
+        achievementsComplete: $('achievementsComplete'),
+        achievementsList: $('achievementsList'),
+        achievementUnlock: $('achievementUnlock'),
+        unlockCard: $('unlockCard'),
+        unlockKicker: $('unlockKicker'),
+        unlockTitle: $('unlockTitle'),
+        unlockDesc: $('unlockDesc'),
+        unlockCount: $('unlockCount'),
+        unlockCloseBtn: $('unlockCloseBtn')
     };
 
     var diffButtons = Array.prototype.slice.call(document.querySelectorAll('.diff-btn'));
@@ -192,10 +206,8 @@
         reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     } catch (e) { reducedMotion = false; }
 
-    var canHover = false;
-    try {
-        canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    } catch (e) { canHover = false; }
+    // Son etkileşim klavyeyle mi yapıldı? (Fare/dokunmatikte gereksiz odak halkasını önler)
+    var keyboardMode = false;
 
     /* ----------------------------------------------------------------------
        Durum
@@ -204,6 +216,32 @@
     var DIFFICULTY_STORAGE_KEY = 'findme_football_difficulty';
     var BEST_PREFIX = 'findme_football_best_streak_';
     var LEGACY_BEST_KEY = 'findme_football_best_streak';
+    var ACHIEVEMENTS_STORAGE_KEY = 'findme_football_achievements';
+    var ALL_ACHIEVEMENTS_TEXT = 'Tebrikler! Tüm başarıları tamamladın. Yeni başarılar için bekle.';
+
+    // Başarılar: seviyede üst üste doğru cevap serisi hedefine ulaşınca açılır
+    var ACHIEVEMENTS = {
+        easy: {
+            level: 'easy',
+            title: 'Kolay Ustası',
+            desc: 'Kolay modda üst üste 30 doğru cevap ver.',
+            target: 30
+        },
+        medium: {
+            level: 'medium',
+            title: 'Orta Ustası',
+            desc: 'Orta modda üst üste 10 doğru cevap ver.',
+            target: 10
+        },
+        hard: {
+            level: 'hard',
+            title: 'Zor Ustası',
+            desc: 'Zor modda üst üste 5 doğru cevap ver.',
+            target: 5
+        }
+    };
+
+    var TROPHY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 5H5.5a2.5 2.5 0 0 0 2.5 4.5M16 5h2.5A2.5 2.5 0 0 1 16 9.5M12 13v4M8.5 20h7M10 17h4v3"/></svg>';
 
     var state = {
         difficulty: 'easy',
@@ -213,13 +251,16 @@
         score: 0,
         streak: 0,
         best: 0,
-        attempts: 0,
+        options: [],
         current: null
     };
 
+    var optionEls = [];
     var swapTimer = null;
-    var errorTimer = null;
     var confettiFrame = null;
+    var bestByLevel = {};
+    var unlockedAchievements = {};
+    var achievementsReturnFocus = null;
 
     function loadDifficulty() {
         try {
@@ -250,13 +291,62 @@
     }
 
     function saveBest(level, value) {
+        bestByLevel[level] = value;
         try {
             window.localStorage.setItem(BEST_PREFIX + level, String(value));
         } catch (e) { /* yok say */ }
     }
 
+    function getBest(level) {
+        return bestByLevel[level] || 0;
+    }
+
+    function loadUnlockedAchievements() {
+        var unlocked = {};
+        try {
+            var raw = window.localStorage.getItem(ACHIEVEMENTS_STORAGE_KEY);
+            if (raw) {
+                var parsed = JSON.parse(raw);
+                var list = Array.isArray(parsed)
+                    ? parsed
+                    : (parsed && typeof parsed === 'object' ? Object.keys(parsed).filter(function (key) { return parsed[key]; }) : []);
+                list.forEach(function (level) {
+                    if (ACHIEVEMENTS[level]) unlocked[level] = true;
+                });
+            }
+        } catch (e) { /* yok say */ }
+        return unlocked;
+    }
+
+    function saveUnlockedAchievements() {
+        try {
+            var list = DIFFICULTY_ORDER.filter(function (level) {
+                return unlockedAchievements[level] === true;
+            });
+            window.localStorage.setItem(ACHIEVEMENTS_STORAGE_KEY, JSON.stringify(list));
+        } catch (e) { /* yok say */ }
+    }
+
+    // Eski oyuncularda hedefe ulaşmış en iyi seri varsa başarıyı sessizce tamamla
+    function syncUnlockedFromBest() {
+        var changed = false;
+        DIFFICULTY_ORDER.forEach(function (level) {
+            if (!unlockedAchievements[level] && getBest(level) >= ACHIEVEMENTS[level].target) {
+                unlockedAchievements[level] = true;
+                changed = true;
+            }
+        });
+        return changed;
+    }
+
+    DIFFICULTY_ORDER.forEach(function (level) {
+        bestByLevel[level] = loadBest(level);
+    });
+
     state.difficulty = loadDifficulty();
-    state.best = loadBest(state.difficulty);
+    state.best = getBest(state.difficulty);
+    unlockedAchievements = loadUnlockedAchievements();
+    if (syncUnlockedFromBest()) saveUnlockedAchievements();
 
     /* ----------------------------------------------------------------------
        Yardımcılar
@@ -273,69 +363,80 @@
         return arr;
     }
 
-    function normalize(value) {
-        return String(value || '')
-            .toLocaleLowerCase('tr')
-            .replace(/ı/g, 'i')
-            .replace(/ø/g, 'o')
-            .replace(/ł/g, 'l')
-            .replace(/đ/g, 'd')
-            .replace(/ð/g, 'd')
-            .replace(/æ/g, 'ae')
-            .replace(/œ/g, 'oe')
-            .replace(/ß/g, 'ss')
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .replace(/[^a-z0-9]+/g, '');
+    function optionNameKey(name) {
+        return String(name || '').toLocaleLowerCase('tr').trim();
     }
 
-    function buildNameTokens(name) {
-        var tokens = [];
-        String(name || '').split(/\s+/).forEach(function (part) {
-            var whole = normalize(part);
-            if (whole) tokens.push(whole);
-            if (/[-']/.test(part)) {
-                part.split(/[-']/).forEach(function (sub) {
-                    var t = normalize(sub);
-                    if (t) tokens.push(t);
-                });
-            }
+    // Dogru oyuncunun yanina 3 celdirici secer: ayni takim + ayni mevki ve
+    // ayni mevki oncelikli olur; boylece secenekler akla yatkin gorunur.
+    function pickOptions(player, pool) {
+        var chosen = [player];
+        var usedIds = {};
+        var usedNames = {};
+        usedIds[player.id] = true;
+        usedNames[optionNameKey(player.name)] = true;
+
+        var others = pool.filter(function (p) {
+            return p.id !== player.id;
         });
-        return Array.from(new Set(tokens));
-    }
 
-    function isCorrectGuess(player, rawGuess) {
-        var guess = normalize(rawGuess);
-        if (guess.length < 2) return false;
-
-        var full = normalize(player.name);
-        if (guess === full) return true;
-
-        var tokens = buildNameTokens(player.name);
-
-        // Tek kelimelik isimler (Pedri, Rodri, Gavi...) ve soyadları
-        for (var i = 0; i < tokens.length; i++) {
-            if (tokens[i].length >= 4 && tokens[i] === guess) return true;
+        function take(list, maxCount) {
+            var shuffled = shuffle(list);
+            for (var i = 0; i < shuffled.length && maxCount > 0 && chosen.length < 4; i++) {
+                var p = shuffled[i];
+                var nk = optionNameKey(p.name);
+                if (usedIds[p.id] || usedNames[nk]) continue;
+                usedIds[p.id] = true;
+                usedNames[nk] = true;
+                chosen.push(p);
+                maxCount -= 1;
+            }
         }
 
-        // "de Jong", "van Dijk" gibi iki parçalı soyadlar
-        if (tokens.length >= 2) {
-            var lastTwo = tokens.slice(-2).join('');
-            if (lastTwo.length >= 5 && lastTwo === guess) return true;
+        take(others.filter(function (p) { return p.club === player.club && p.pos === player.pos; }), 1);
+        take(others.filter(function (p) { return p.pos === player.pos; }), 2);
+        take(others.filter(function (p) { return p.club === player.club; }), 1);
+        take(others.filter(function (p) { return p.country === player.country; }), 1);
+        take(others, 3);
+
+        // Cok kucuk bir havuzda secenek eksik kalmasin diye son care
+        if (chosen.length < 4) {
+            take(DATA.players, 4 - chosen.length);
         }
 
-        return false;
+        return shuffle(chosen);
     }
 
-    function nameHint(name) {
-        return String(name || '')
-            .split(/\s+/)
-            .filter(Boolean)
-            .map(function (word) {
-                if (word.length <= 1) return word;
-                return word.charAt(0) + new Array(word.length).join('_');
-            })
-            .join(' ');
+    function renderOptions(player) {
+        els.optionsPanel.innerHTML = '';
+        optionEls = [];
+        state.options = pickOptions(player, levelPools[state.difficulty].players);
+
+        var letters = ['A', 'B', 'C', 'D'];
+        state.options.forEach(function (option, index) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'option-btn';
+            btn.setAttribute('data-index', String(index));
+
+            var key = document.createElement('span');
+            key.className = 'option-key';
+            key.setAttribute('aria-hidden', 'true');
+            key.textContent = letters[index];
+
+            var name = document.createElement('span');
+            name.className = 'option-name';
+            name.textContent = option.name;
+
+            btn.appendChild(key);
+            btn.appendChild(name);
+            btn.addEventListener('click', function () {
+                handleOptionSelect(index);
+            });
+
+            els.optionsPanel.appendChild(btn);
+            optionEls.push(btn);
+        });
     }
 
     function setFeedback(type, icon, main, sub) {
@@ -346,11 +447,18 @@
         els.feedbackSub.hidden = !sub;
     }
 
-    function setPrimaryMode(mode) {
-        var isNext = mode === 'next';
-        els.primaryBtn.classList.toggle('is-next', isNext);
-        els.primaryBtn.setAttribute('aria-label', isNext ? 'Sonraki soru' : 'Tahmini gönder');
-        els.primaryBtn.title = isNext ? 'Sonraki soru' : 'Tahmini gönder';
+    function showNextButton() {
+        els.primaryBtn.hidden = false;
+        els.primaryBtn.disabled = false;
+        els.primaryBtn.classList.add('is-next');
+        els.primaryBtn.setAttribute('aria-label', 'Sonraki soru');
+        els.primaryBtn.title = 'Sonraki soru';
+    }
+
+    function hideNextButton() {
+        els.primaryBtn.hidden = true;
+        els.primaryBtn.disabled = true;
+        els.primaryBtn.classList.remove('is-next');
     }
 
     function updateStats() {
@@ -360,17 +468,7 @@
         els.statScore.textContent = String(state.score);
         els.statStreak.textContent = String(state.streak);
         els.streakStat.classList.toggle('is-hot', state.streak >= 2);
-    }
-
-    function flashInputError() {
-        els.input.classList.remove('is-error');
-        // Animasyonu yeniden tetikle
-        void els.input.offsetWidth;
-        els.input.classList.add('is-error');
-        window.clearTimeout(errorTimer);
-        errorTimer = window.setTimeout(function () {
-            els.input.classList.remove('is-error');
-        }, 700);
+        updateAchievementsUI();
     }
 
     function focusElement(el) {
@@ -382,6 +480,212 @@
                 el.focus();
             }
         });
+    }
+
+    /* ----------------------------------------------------------------------
+       Başarılar
+       ---------------------------------------------------------------------- */
+
+    function getUnlockedCount() {
+        var count = 0;
+        DIFFICULTY_ORDER.forEach(function (level) {
+            if (unlockedAchievements[level]) count += 1;
+        });
+        return count;
+    }
+
+    function renderAchievementsList() {
+        if (!els.achievementsList) return;
+        els.achievementsList.innerHTML = '';
+
+        DIFFICULTY_ORDER.forEach(function (level) {
+            var achievement = ACHIEVEMENTS[level];
+            var unlocked = unlockedAchievements[level] === true;
+            var best = getBest(level);
+            var shown = Math.min(best, achievement.target);
+            var pct = Math.max(0, Math.min(100, Math.round((shown / achievement.target) * 100)));
+
+            var row = document.createElement('div');
+            row.className = 'ach-row' + (unlocked ? ' is-unlocked' : '');
+            row.setAttribute('data-level', level);
+
+            var icon = document.createElement('div');
+            icon.className = 'ach-row-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.innerHTML = TROPHY_SVG;
+
+            if (unlocked) {
+                var check = document.createElement('span');
+                check.className = 'ach-row-check';
+                check.textContent = '✓';
+                icon.appendChild(check);
+            }
+
+            var body = document.createElement('div');
+            body.className = 'ach-row-body';
+
+            var top = document.createElement('div');
+            top.className = 'ach-row-top';
+
+            var title = document.createElement('strong');
+            title.className = 'ach-row-title';
+            title.textContent = achievement.title;
+
+            var status = document.createElement('span');
+            status.className = 'ach-row-status';
+            status.textContent = unlocked ? 'Tamamlandı' : 'Devam ediyor';
+
+            top.appendChild(title);
+            top.appendChild(status);
+
+            var desc = document.createElement('p');
+            desc.className = 'ach-row-desc';
+            desc.textContent = achievement.desc;
+
+            var meter = document.createElement('div');
+            meter.className = 'ach-row-meter';
+
+            var track = document.createElement('div');
+            track.className = 'ach-meter-track';
+            track.setAttribute('role', 'progressbar');
+            track.setAttribute('aria-label', achievement.title + ' ilerlemesi');
+            track.setAttribute('aria-valuemin', '0');
+            track.setAttribute('aria-valuemax', String(achievement.target));
+            track.setAttribute('aria-valuenow', String(shown));
+
+            var fill = document.createElement('span');
+            fill.className = 'ach-meter-fill';
+            fill.style.width = pct + '%';
+            track.appendChild(fill);
+
+            var progress = document.createElement('span');
+            progress.className = 'ach-row-progress';
+            progress.textContent = shown + ' / ' + achievement.target + ' seri';
+
+            meter.appendChild(track);
+            meter.appendChild(progress);
+
+            body.appendChild(top);
+            body.appendChild(desc);
+            body.appendChild(meter);
+
+            row.appendChild(icon);
+            row.appendChild(body);
+            els.achievementsList.appendChild(row);
+        });
+    }
+
+    function updateAchievementsUI() {
+        if (!els.achievementsBtn) return;
+
+        var total = DIFFICULTY_ORDER.length;
+        var done = getUnlockedCount();
+
+        els.achievementsCount.textContent = done + ' / ' + total;
+        els.achievementsBtn.classList.toggle('is-complete', done === total);
+        els.achievementsBtn.setAttribute('aria-label', 'Başarılar: ' + done + ' / ' + total + ' tamamlandı');
+
+        if (els.achievementsSummary) {
+            els.achievementsSummary.textContent = done + ' / ' + total + ' tamamlandı';
+        }
+        if (els.achievementsOverallBar) {
+            els.achievementsOverallBar.style.width = (total ? Math.round((done / total) * 100) : 0) + '%';
+        }
+        if (els.achievementsComplete) {
+            els.achievementsComplete.textContent = ALL_ACHIEVEMENTS_TEXT;
+            els.achievementsComplete.hidden = done < total;
+        }
+
+        renderAchievementsList();
+    }
+
+    function syncModalBodyState() {
+        var anyOpen = (els.achievementsModal && !els.achievementsModal.hidden) ||
+            (els.achievementUnlock && !els.achievementUnlock.hidden);
+        document.body.classList.toggle('modal-open', !!anyOpen);
+    }
+
+    function openAchievements() {
+        if (!els.achievementsModal || !els.achievementsModal.hidden) return;
+        if (els.achievementUnlock && !els.achievementUnlock.hidden) return;
+
+        hideDifficultyTip();
+        achievementsReturnFocus = document.activeElement;
+        updateAchievementsUI();
+        els.achievementsModal.scrollTop = 0;
+        els.achievementsModal.hidden = false;
+        syncModalBodyState();
+        focusElement(els.achievementsCloseBtn);
+    }
+
+    function closeAchievements() {
+        if (!els.achievementsModal || els.achievementsModal.hidden) return;
+
+        els.achievementsModal.hidden = true;
+        syncModalBodyState();
+
+        var target = achievementsReturnFocus && document.contains(achievementsReturnFocus)
+            ? achievementsReturnFocus
+            : els.achievementsBtn;
+        achievementsReturnFocus = null;
+        focusElement(target);
+    }
+
+    function showAchievementUnlock(level) {
+        var achievement = ACHIEVEMENTS[level];
+        if (!achievement || !els.achievementUnlock) return;
+
+        var total = DIFFICULTY_ORDER.length;
+        var done = getUnlockedCount();
+        var allDone = done === total;
+
+        els.unlockCard.setAttribute('data-level', level);
+        els.unlockKicker.textContent = allDone ? 'Tüm Başarılar Tamamlandı' : 'Başarı Tamamlandı!';
+        els.unlockTitle.textContent = allDone ? 'Tebrikler!' : achievement.title;
+        els.unlockDesc.textContent = allDone
+            ? 'Tüm başarıları tamamladın. Yeni başarılar için bekle.'
+            : DIFFICULTIES[level].label + ' modda üst üste ' + achievement.target + ' doğru cevap verdin.';
+        els.unlockDesc.classList.toggle('is-all-done', allDone);
+        els.unlockCount.textContent = done + ' / ' + total + ' başarı tamamlandı';
+
+        if (!els.achievementsModal.hidden) {
+            els.achievementsModal.hidden = true;
+        }
+        els.achievementUnlock.scrollTop = 0;
+        els.achievementUnlock.hidden = false;
+        syncModalBodyState();
+        focusElement(els.unlockCloseBtn);
+    }
+
+    function closeAchievementUnlock() {
+        if (!els.achievementUnlock || els.achievementUnlock.hidden) return;
+
+        els.achievementUnlock.hidden = true;
+        syncModalBodyState();
+        if (keyboardMode) focusElement(els.primaryBtn);
+    }
+
+    function trapModalFocus(event, container) {
+        if (!container) return;
+
+        var nodes = Array.prototype.slice.call(container.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'));
+        var focusable = nodes.filter(function (el) {
+            return !el.hidden && el.getClientRects().length > 0;
+        });
+        if (focusable.length === 0) return;
+
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+
+        if (event.shiftKey) {
+            if (document.activeElement === first || !container.contains(document.activeElement)) {
+                event.preventDefault();
+                last.focus();
+            }
+        } else if (document.activeElement === last || !container.contains(document.activeElement)) {
+            event.preventDefault();
+            first.focus();
+        }
     }
 
     /* ----------------------------------------------------------------------
@@ -417,7 +721,8 @@
         els.difficultyTip.setAttribute('data-level', level);
         els.difficultyTipTitle.textContent = def.label + ' seviye';
         els.difficultyTipText.textContent = def.desc + ' Toplam ' + pool.players.length +
-            ' oyuncu. Takımlar: ' + pool.slugs.map(clubDisplayName).join(', ') + '.';
+            ' oyuncu. Başarı hedefi: ' + ACHIEVEMENTS[level].target + ' seri. Takımlar: ' +
+            pool.slugs.map(clubDisplayName).join(', ') + '.';
     }
 
     function showDifficultyTip(level) {
@@ -453,7 +758,7 @@
         if (!DIFFICULTIES[level] || level === state.difficulty) return;
 
         state.difficulty = level;
-        state.best = loadBest(level);
+        state.best = getBest(level);
         saveDifficulty(level);
         hideDifficultyTip();
         updateDifficultyUI();
@@ -470,7 +775,6 @@
 
         state.current = player;
         state.status = 'guessing';
-        state.attempts = 0;
 
         // Fotograf
         els.photo.src = player.img;
@@ -532,18 +836,15 @@
         els.answerCard.hidden = true;
         els.answerLink.removeAttribute('href');
 
-        // Girdi sıfırla
-        els.input.disabled = false;
-        els.input.value = '';
-        els.input.placeholder = 'Futbolcunun adını yaz...';
-        els.input.classList.remove('is-error');
+        // Seçenekler (doğru cevap + 3 çeldirici)
+        renderOptions(player);
 
         // Butonlar
         els.revealBtn.hidden = false;
         els.revealBtn.disabled = false;
-        setPrimaryMode('submit');
+        hideNextButton();
 
-        setFeedback('neutral', 'i', 'Bu futbolcu kim?', 'Fotoğraf ve ipuçlarına bakarak tahmin et.');
+        setFeedback('neutral', 'i', 'Bu futbolcu kim?', 'Dört seçenekten doğru cevabı seç.');
         updateStats();
 
         // Sonraki sorunun görsellerini önden yükle
@@ -555,7 +856,7 @@
             if (nextClub) new Image().src = nextClub.logo;
         }
 
-        if (canHover) focusElement(els.input);
+        if (keyboardMode && optionEls.length > 0) focusElement(optionEls[0]);
     }
 
     function revealAnswerUI(isCorrect) {
@@ -574,45 +875,88 @@
         els.photo.alt = player.name;
         els.photoTag.textContent = 'Cevap';
 
-        els.input.disabled = true;
-        els.input.value = '';
-        els.input.classList.remove('is-error');
-        els.input.placeholder = 'Sonraki soru için okla ilerle →';
+        // Seçenekleri kilitle ve doğru cevabı işaretle
+        optionEls.forEach(function (btn, i) {
+            btn.disabled = true;
+            var isAnswer = state.options[i] && state.options[i].id === player.id;
+            if (isAnswer) {
+                btn.classList.add(isCorrect ? 'is-correct' : 'is-answer');
+            } else if (!btn.classList.contains('is-wrong')) {
+                btn.classList.add('is-dim');
+            }
+        });
 
         els.revealBtn.hidden = true;
         els.revealBtn.disabled = true;
-        setPrimaryMode('next');
+        showNextButton();
 
         els.card.classList.toggle('is-correct', !!isCorrect);
         els.card.classList.toggle('is-revealed', !isCorrect);
     }
 
+    function handleOptionSelect(index) {
+        if (state.status !== 'guessing') return;
+
+        var btn = optionEls[index];
+        if (!btn || btn.disabled) return;
+
+        var picked = state.options[index];
+        if (!picked) return;
+
+        if (picked.id === state.current.id) {
+            handleCorrect();
+        } else {
+            btn.classList.add('is-wrong');
+            btn.disabled = true;
+            var keyEl = btn.querySelector('.option-key');
+            if (keyEl) keyEl.textContent = '×';
+            handleWrong();
+        }
+    }
+
     function handleCorrect() {
         var player = state.current;
+        var level = state.difficulty;
+        var achievement = ACHIEVEMENTS[level];
+        var unlockedNow = false;
+
         state.status = 'correct';
         state.score += 1;
         state.streak += 1;
         if (state.streak > state.best) {
             state.best = state.streak;
-            saveBest(state.difficulty, state.best);
+            saveBest(level, state.best);
+        }
+
+        // Hedef seriye ulaşıldıysa başarıyı bir kez aç
+        if (achievement && state.streak >= achievement.target && !unlockedAchievements[level]) {
+            unlockedAchievements[level] = true;
+            saveUnlockedAchievements();
+            unlockedNow = true;
         }
 
         revealAnswerUI(true);
         updateStats();
 
-        var sub = state.streak >= 2
-            ? state.streak + ' soruluk seri! 🔥'
-            : 'Harika, doğru bildin!';
+        var sub;
+        if (unlockedNow) {
+            sub = 'Başarı tamamlandı: ' + achievement.title + ' 🏆';
+        } else if (state.streak >= 2) {
+            sub = state.streak + ' soruluk seri! 🔥';
+        } else {
+            sub = 'Harika, doğru bildin!';
+        }
         setFeedback('success', '✓', 'Doğru! ' + player.name, sub);
 
         burstConfetti();
-        focusElement(els.primaryBtn);
+        if (unlockedNow) {
+            showAchievementUnlock(level);
+        } else if (keyboardMode) {
+            focusElement(els.primaryBtn);
+        }
     }
 
     function handleWrong() {
-        var player = state.current;
-        state.attempts += 1;
-
         els.card.classList.remove('shake');
         void els.card.offsetWidth;
         els.card.classList.add('shake');
@@ -620,17 +964,17 @@
             els.card.classList.remove('shake');
         }, 460);
 
-        flashInputError();
+        var enabled = optionEls.filter(function (btn) { return !btn.disabled; });
+        var remaining = enabled.length;
+        var sub = '';
+        if (remaining === 1) sub = 'Tek seçenek kaldı.';
+        else if (remaining === 2) sub = '2 seçenek kaldı.';
+        else if (remaining === 3) sub = 'Kalan 3 seçenekten birini dene.';
 
-        if (state.attempts >= 2) {
-            setFeedback('error', '!', 'Yanlış tahmin. Tekrar dene.', 'İpucu: ' + nameHint(player.name));
-        } else {
-            setFeedback('error', '!', 'Yanlış tahmin. Tekrar dene.', '');
-        }
+        setFeedback('error', '!', 'Yanlış tahmin. Tekrar dene.', sub);
 
-        if (canHover) {
-            focusElement(els.input);
-            els.input.select();
+        if (keyboardMode && enabled.length > 0) {
+            focusElement(enabled[0]);
         }
     }
 
@@ -648,10 +992,10 @@
             'info',
             'i',
             'Cevap: ' + state.current.name,
-            hadStreak ? 'Seri sıfırlandı. Sonraki soruya okla geç.' : 'Sonraki soruya okla geçebilirsin.'
+            hadStreak ? 'Seri sıfırlandı. Sonraki soru için oka bas.' : 'Sonraki soru için sağdaki oka bas.'
         );
 
-        focusElement(els.primaryBtn);
+        if (keyboardMode) focusElement(els.primaryBtn);
     }
 
     function advance() {
@@ -666,31 +1010,6 @@
         renderQuestion();
     }
 
-    function handleSubmit(event) {
-        if (event) event.preventDefault();
-
-        if (state.status === 'guessing') {
-            var guess = els.input.value.trim();
-            if (!guess) {
-                flashInputError();
-                setFeedback('error', '!', 'Bir isim yazmalısın.', '');
-                if (canHover) focusElement(els.input);
-                return;
-            }
-
-            if (isCorrectGuess(state.current, guess)) {
-                handleCorrect();
-            } else {
-                handleWrong();
-            }
-            return;
-        }
-
-        if (state.status === 'correct' || state.status === 'revealed') {
-            advance();
-        }
-    }
-
     /* ----------------------------------------------------------------------
        Tur başı / sonu
        ---------------------------------------------------------------------- */
@@ -701,7 +1020,6 @@
         state.index = 0;
         state.score = 0;
         state.streak = 0;
-        state.attempts = 0;
         state.status = 'guessing';
 
         els.endScreen.hidden = true;
@@ -821,16 +1139,48 @@
        Olaylar
        ---------------------------------------------------------------------- */
 
-    els.form.addEventListener('submit', handleSubmit);
-    els.primaryBtn.addEventListener('click', handleSubmit);
-    els.input.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            handleSubmit(event);
+    // Klavye/fare modunu ayir: klavyede odak yonetimi aktif, fare ve dokunmatikte sade kalir
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Tab' || event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar' || event.key === 'Escape' || event.key === 'Esc') {
+            keyboardMode = true;
+        }
+    }, true);
+    document.addEventListener('pointerdown', function () {
+        keyboardMode = false;
+    }, true);
+
+    // Başarı pencereleri: Escape ile kapat, Tab ile odak pencerenin içinde kalsın
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' || event.key === 'Esc') {
+            if (!els.achievementUnlock.hidden) {
+                closeAchievementUnlock();
+                return;
+            }
+            if (!els.achievementsModal.hidden) {
+                closeAchievements();
+            }
+            return;
+        }
+        if (event.key !== 'Tab') return;
+        if (!els.achievementUnlock.hidden) {
+            trapModalFocus(event, els.unlockCard);
+        } else if (!els.achievementsModal.hidden) {
+            trapModalFocus(event, els.achievementsModal.querySelector('.ach-modal-card'));
         }
     });
+
+    els.primaryBtn.addEventListener('click', advance);
     els.revealBtn.addEventListener('click', handleReveal);
     els.restartBtn.addEventListener('click', startGame);
+    els.achievementsBtn.addEventListener('click', openAchievements);
+    els.achievementsCloseBtn.addEventListener('click', closeAchievements);
+    els.achievementsModal.addEventListener('click', function (event) {
+        if (event.target === els.achievementsModal) closeAchievements();
+    });
+    els.unlockCloseBtn.addEventListener('click', closeAchievementUnlock);
+    els.achievementUnlock.addEventListener('click', function (event) {
+        if (event.target === els.achievementUnlock) closeAchievementUnlock();
+    });
 
     diffButtons.forEach(function (btn) {
         var level = btn.getAttribute('data-difficulty');
@@ -861,12 +1211,6 @@
             hideDifficultyTip();
             setDifficulty(level);
         });
-    });
-
-    els.input.addEventListener('input', function () {
-        if (els.input.classList.contains('is-error')) {
-            els.input.classList.remove('is-error');
-        }
     });
 
     // Sekme tekrar görünür olduğunda kaybolan animasyonları temizle

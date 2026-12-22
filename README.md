@@ -9,10 +9,11 @@ Kurulum veya derleme adımı yoktur. `index.html` dosyasını tarayıcıda açma
 ## Nasıl oynanır?
 
 - Oyun ekranının üstündeki **Zorluk** çubuğundan seviyeni seç: **Kolay**, **Orta** veya **Zor**. Seçeneklerin üzerine gelince hangi takımların dahil olduğu bir ipucu olarak açılır; seçili seviyenin özeti çubuğun sağında yazar.
-- Ekrandaki futbolcunun adını giriş kutusuna yaz ve **Enter**'a ya da ok butonuna bas.
-- Yanlış tahminde tekrar deneyebilirsin; ikinci yanlıştan sonra isim kalıbı ipucu olarak gösterilir.
+- Her soruda doğru cevabın yanında 3 çeldirici olmak üzere **4 seçenek** (A–D) sunulur. Fotoğraf ve ipuçlarına bakarak doğru olduğunu düşündüğün seçeneğe tıkla (klavyeyle **Tab** + **Enter** da kullanılabilir).
+- Yanlış seçtiğin seçenek elenir ve `×` ile işaretlenir; kalan seçeneklerden birini deneyebilirsin. Doğru cevap seçilince ya da **Cevabı göster**'e basılınca doğru seçenek işaretlenir ve sağdaki ok ile sonraki soruya geçilir.
 - **Cevabı göster** butonu cevabı açar ve seriyi sıfırlar.
 - Doğru tahmin skoru ve seriyi artırır; en iyi seri tarayıcının `localStorage`'ında saklanır.
+- Üst bardaki **Başarılar** butonundan başarı panosunu açabilirsin. Seviyene göre hedef seriye ulaşınca **Başarı Tamamlandı!** penceresi açılır; üç başarının hepsi tamamlanınca tebrik mesajı gösterilir.
 - Tüm sorular bitince tur özeti ve yeni tur başlatma ekranı gelir.
 
 ### Zorluk seviyeleri
@@ -26,6 +27,16 @@ Takımlar üç popülerlik grubuna ayrılır: **en çok bilinen 12 takım**, **1
 | Zor | 2 takım | 14 takım | 10 takım | 26 takım · 705 oyuncu |
 
 Seçilen zorluk `localStorage`'da hatırlanır; en iyi seri her seviye için ayrı tutulur.
+
+### Başarılar
+
+| Başarı | Seviye | Koşul |
+| --- | --- | --- |
+| Kolay Ustası | Kolay | Üst üste 30 doğru cevap |
+| Orta Ustası | Orta | Üst üste 10 doğru cevap |
+| Zor Ustası | Zor | Üst üste 5 doğru cevap |
+
+Başarı ilerlemesi seviyedeki en iyi seri üzerinden hesaplanır ve `findme_football_achievements` anahtarında saklanır. Yanlış seçenekler seriyi bozmaz; **Cevabı göster** veya seviye değiştirmek seriyi sıfırlar. Üç başarı da tamamlandığında tebrik mesajı gösterilir.
 
 ## Veri
 
@@ -61,7 +72,7 @@ index.html              Ana sayfa (lig kartları, oyuncu/takım sayacı, "yakın
 ucl.html                UCL 2026/27 oyun arayüzü
 home.js                 Ana sayfa mantığı (sayaçlar, kilitli lig bildirimi)
 style.css               Tema, ana sayfa ve oyun düzeni, mobil uyum, animasyonlar
-main.js                 Oyun mantığı (tahmin kontrolü, skor, tur akışı, konfeti)
+main.js                 Oyun mantığı (çoktan seçmeli soru akışı, seçenek üretimi, skor, başarılar, konfeti)
 data/players.js         Otomatik üretilen oyuncu verisi (window.FOOTBALL_DATA)
 img_players/            Transfermarkt oyuncu fotoğrafları (script indirir)
 img_countries/          Ülke bayrakları (ISO 3166-1 alpha-2 dosya adları)
@@ -75,4 +86,5 @@ tools/cache/            Geçici sayfa önbelleği (git'e gönderilmez)
 
 - Oyun tamamen istemci tarafında çalışır; harici bir API veya sunucu gerektirmez.
 - Fotoğraf, logo ve veriler ilgili hak sahiplerine (Transfermarkt, kulüpler, ligler) aittir; yalnızca bilgilendirme/eğlence amaçlı kullanılmıştır.
-- Tahmin eşleştirmesi Türkçe karakter ve aksanlardan bağımsızdır: `Çalhanoğlu` / `Calhanoglu`, `Fermín` / `Fermin` gibi yazımlar kabul edilir. Tam isim, soyad veya bilinen kısa isim (ör. `Pedri`) geçerlidir.
+- Seçenekler doğru cevap + 3 çeldiriciden oluşur; çeldiriciler önce aynı takım ve mevkiden, sonra aynı mevkiden, aynı takımdan, aynı ülkeden ve son olarak seviyenin oyuncu havuzundan rastgele seçilir. Aynı isimli iki oyuncu aynı soruda seçenek olarak yan yana gelmez; dört seçenek her soruda karıştırılarak gösterilir.
+- Başarılar kalıcıdır: hedefe ulaşan seviye bir daha kilitlenmez. Daha önce hedef seriye ulaşmış kayıtlar ilk açılışta tamamlanmış sayılır; başarı panosu ve kazanma penceresi klavyeyle (`Tab`, `Enter`, `Esc`) da kullanılabilir.
