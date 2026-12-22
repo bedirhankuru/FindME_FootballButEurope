@@ -758,6 +758,7 @@
         if (!DIFFICULTIES[level] || level === state.difficulty) return;
 
         state.difficulty = level;
+        state.streak = 0;
         state.best = getBest(level);
         saveDifficulty(level);
         hideDifficultyTip();
@@ -770,6 +771,8 @@
        ---------------------------------------------------------------------- */
 
     function renderQuestion() {
+        state.missed = false;
+
         var player = state.queue[state.index];
         var club = DATA.clubs[player.club];
 
@@ -920,12 +923,16 @@
         var achievement = ACHIEVEMENTS[level];
         var unlockedNow = false;
 
-        state.status = 'correct';
-        state.score += 1;
-        state.streak += 1;
-        if (state.streak > state.best) {
-            state.best = state.streak;
-            saveBest(level, state.best);
+        if (!state.missed) {
+            state.status = 'correct';
+            state.score += 1;
+            state.streak += 1;
+            if (state.streak > state.best) {
+                state.best = state.streak;
+                saveBest(level, state.best);
+            }
+        } else {
+            state.status = 'correct';
         }
 
         // Hedef seriye ulaşıldıysa başarıyı bir kez aç
@@ -957,6 +964,8 @@
     }
 
     function handleWrong() {
+        state.missed = true;
+        state.streak = 0;
         els.card.classList.remove('shake');
         void els.card.offsetWidth;
         els.card.classList.add('shake');
@@ -972,6 +981,8 @@
         else if (remaining === 3) sub = 'Kalan 3 seçenekten birini dene.';
 
         setFeedback('error', '!', 'Yanlış tahmin. Tekrar dene.', sub);
+
+        updateStats();
 
         if (keyboardMode && enabled.length > 0) {
             focusElement(enabled[0]);
@@ -1016,10 +1027,9 @@
 
     function startGame() {
         var pool = levelPools[state.difficulty] || levelPools.easy;
-        state.queue = shuffle(pool.players.length ? pool.players : DATA.players);
+        state.queue = shuffle((pool.players.length ? pool.players : DATA.players).slice(0, 10));
         state.index = 0;
         state.score = 0;
-        state.streak = 0;
         state.status = 'guessing';
 
         els.endScreen.hidden = true;
