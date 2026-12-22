@@ -18,6 +18,70 @@
     }
 
     /* ----------------------------------------------------------------------
+       Zorluk seviyeleri
+       - Kolay:  sadece en çok bilinen 12 takım
+       - Orta:   en çok bilinen 6 takım + 14 orta seviye takım
+       - Zor:    en çok bilinen 2 takım + 14 orta + 10 az bilinen takım
+       ---------------------------------------------------------------------- */
+
+    var TOP_CLUBS = [
+        'real-madrid', 'barcelona', 'manchester-city', 'liverpool', 'arsenal',
+        'bayern-munchen', 'paris-saint-germain', 'manchester-united', 'inter',
+        'atletico-madrid', 'borussia-dortmund', 'galatasaray'
+    ];
+
+    var MID_CLUBS = [
+        'aston-villa', 'roma', 'napoli', 'fc-porto', 'sporting-cp', 'rb-leipzig',
+        'fenerbahce', 'psv', 'feyenoord', 'lille', 'real-betis', 'villarreal',
+        'vfb-stuttgart', 'como-1907'
+    ];
+
+    var OTHER_CLUBS = [
+        'club-brugge', 'rc-lens', 'shakhtar', 'slavia-praha', 'aek-athens',
+        'bodo-glimt', 'lask', 'viking', 's-bratislava', 'sabah'
+    ];
+
+    var DIFFICULTIES = {
+        easy: {
+            label: 'Kolay',
+            short: 'Sadece en çok bilinen 12 takım',
+            desc: 'Sadece en çok bilinen 12 takım.',
+            clubs: TOP_CLUBS.slice()
+        },
+        medium: {
+            label: 'Orta',
+            short: 'En çok bilinen 6 takım + 14 orta seviye takım',
+            desc: 'En çok bilinen takımlar azaltıldı: 6\'sı + 14 orta seviye takım.',
+            clubs: TOP_CLUBS.slice(0, 6).concat(MID_CLUBS)
+        },
+        hard: {
+            label: 'Zor',
+            short: 'En çok bilinen 2 takım + 14 orta + 10 az bilinen takım',
+            desc: 'En çok bilinen takımlar iyice azaltıldı: 2\'si + 14 orta + 10 az bilinen takım.',
+            clubs: TOP_CLUBS.slice(0, 2).concat(MID_CLUBS, OTHER_CLUBS)
+        }
+    };
+
+    var DIFFICULTY_ORDER = ['easy', 'medium', 'hard'];
+    var levelPools = {};
+
+    DIFFICULTY_ORDER.forEach(function (level) {
+        var slugs = DIFFICULTIES[level].clubs;
+        var slugSet = {};
+        slugs.forEach(function (slug) { slugSet[slug] = true; });
+        levelPools[level] = {
+            slugs: slugs,
+            players: DATA.players.filter(function (player) {
+                return slugSet[player.club] === true;
+            })
+        };
+    });
+
+    function clubDisplayName(slug) {
+        return DATA.clubs && DATA.clubs[slug] ? DATA.clubs[slug].name : slug;
+    }
+
+    /* ----------------------------------------------------------------------
        Sözlükler
        ---------------------------------------------------------------------- */
 
@@ -111,8 +175,17 @@
         endBest: $('endBest'),
         restartBtn: $('restartBtn'),
         confetti: $('confetti'),
-        dataStamp: $('dataStamp')
+        dataStamp: $('dataStamp'),
+        difficultyBar: $('difficultyBar'),
+        difficultyLabel: $('difficultyLabel'),
+        difficultyNoteTitle: $('difficultyNoteTitle'),
+        difficultyNoteText: $('difficultyNoteText'),
+        difficultyTip: $('difficultyTip'),
+        difficultyTipTitle: $('difficultyTipTitle'),
+        difficultyTipText: $('difficultyTipText')
     };
+
+    var diffButtons = Array.prototype.slice.call(document.querySelectorAll('.diff-btn'));
 
     var reducedMotion = false;
     try {
@@ -128,15 +201,18 @@
        Durum
        ---------------------------------------------------------------------- */
 
-    var STORAGE_KEY = 'findme_football_best_streak';
+    var DIFFICULTY_STORAGE_KEY = 'findme_football_difficulty';
+    var BEST_PREFIX = 'findme_football_best_streak_';
+    var LEGACY_BEST_KEY = 'findme_football_best_streak';
 
     var state = {
+        difficulty: 'easy',
         queue: [],
         index: 0,
         status: 'idle', // idle | guessing | correct | revealed | finished
         score: 0,
         streak: 0,
-        best: loadBest(),
+        best: 0,
         attempts: 0,
         current: null
     };
@@ -145,9 +221,27 @@
     var errorTimer = null;
     var confettiFrame = null;
 
-    function loadBest() {
+    function loadDifficulty() {
         try {
-            var raw = window.localStorage.getItem(STORAGE_KEY);
+            var saved = window.localStorage.getItem(DIFFICULTY_STORAGE_KEY);
+            if (saved && DIFFICULTIES[saved]) return saved;
+        } catch (e) { /* yok say */ }
+        return 'easy';
+    }
+
+    function saveDifficulty(level) {
+        try {
+            window.localStorage.setItem(DIFFICULTY_STORAGE_KEY, level);
+        } catch (e) { /* yok say */ }
+    }
+
+    function loadBest(level) {
+        try {
+            var raw = window.localStorage.getItem(BEST_PREFIX + level);
+            // Eski tek kayitli en iyi seri, kolay seviyenin baslangic degeri olur
+            if ((raw === null || raw === '') && level === 'easy') {
+                raw = window.localStorage.getItem(LEGACY_BEST_KEY);
+            }
             var n = parseInt(raw || '0', 10);
             return isFinite(n) && n > 0 ? n : 0;
         } catch (e) {
@@ -155,11 +249,14 @@
         }
     }
 
-    function saveBest(value) {
+    function saveBest(level, value) {
         try {
-            window.localStorage.setItem(STORAGE_KEY, String(value));
+            window.localStorage.setItem(BEST_PREFIX + level, String(value));
         } catch (e) { /* yok say */ }
     }
+
+    state.difficulty = loadDifficulty();
+    state.best = loadBest(state.difficulty);
 
     /* ----------------------------------------------------------------------
        Yardımcılar
@@ -285,6 +382,82 @@
                 el.focus();
             }
         });
+    }
+
+    /* ----------------------------------------------------------------------
+       Zorluk arayüzü
+       ---------------------------------------------------------------------- */
+
+    function updateDifficultyUI() {
+        var level = state.difficulty;
+        var def = DIFFICULTIES[level];
+        var pool = levelPools[level];
+
+        if (els.difficultyBar) {
+            els.difficultyBar.setAttribute('data-level', level);
+        }
+
+        diffButtons.forEach(function (btn) {
+            var active = btn.getAttribute('data-difficulty') === level;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        if (els.difficultyNoteTitle) els.difficultyNoteTitle.textContent = def.label;
+        if (els.difficultyNoteText) {
+            els.difficultyNoteText.textContent = def.short + ' · ' + pool.players.length + ' oyuncu';
+        }
+    }
+
+    function fillDifficultyTip(level) {
+        var def = DIFFICULTIES[level];
+        var pool = levelPools[level];
+        if (!els.difficultyTip) return;
+
+        els.difficultyTip.setAttribute('data-level', level);
+        els.difficultyTipTitle.textContent = def.label + ' seviye';
+        els.difficultyTipText.textContent = def.desc + ' Toplam ' + pool.players.length +
+            ' oyuncu. Takımlar: ' + pool.slugs.map(clubDisplayName).join(', ') + '.';
+    }
+
+    function showDifficultyTip(level) {
+        if (!els.difficultyTip) return;
+
+        fillDifficultyTip(level);
+
+        // Ok isaretini uzerine gelinen butonun altina hizala
+        var btn = null;
+        for (var i = 0; i < diffButtons.length; i++) {
+            if (diffButtons[i].getAttribute('data-difficulty') === level) {
+                btn = diffButtons[i];
+                break;
+            }
+        }
+        var wrap = els.difficultyTip.parentElement;
+        if (btn && wrap) {
+            var wrapRect = wrap.getBoundingClientRect();
+            var btnRect = btn.getBoundingClientRect();
+            var arrowLeft = Math.round(btnRect.left + (btnRect.width / 2) - wrapRect.left - 5);
+            els.difficultyTip.style.setProperty('--tip-arrow', arrowLeft + 'px');
+        }
+
+        els.difficultyTip.hidden = false;
+    }
+
+    function hideDifficultyTip() {
+        if (!els.difficultyTip) return;
+        els.difficultyTip.hidden = true;
+    }
+
+    function setDifficulty(level) {
+        if (!DIFFICULTIES[level] || level === state.difficulty) return;
+
+        state.difficulty = level;
+        state.best = loadBest(level);
+        saveDifficulty(level);
+        hideDifficultyTip();
+        updateDifficultyUI();
+        startGame();
     }
 
     /* ----------------------------------------------------------------------
@@ -421,7 +594,7 @@
         state.streak += 1;
         if (state.streak > state.best) {
             state.best = state.streak;
-            saveBest(state.best);
+            saveBest(state.difficulty, state.best);
         }
 
         revealAnswerUI(true);
@@ -523,7 +696,8 @@
        ---------------------------------------------------------------------- */
 
     function startGame() {
-        state.queue = shuffle(DATA.players);
+        var pool = levelPools[state.difficulty] || levelPools.easy;
+        state.queue = shuffle(pool.players.length ? pool.players : DATA.players);
         state.index = 0;
         state.score = 0;
         state.streak = 0;
@@ -548,7 +722,8 @@
         var total = state.queue.length;
         var pct = total ? Math.round((state.score / total) * 100) : 0;
 
-        els.endSummary.textContent = total + ' sorudan ' + state.score + ' tanesini doğru bildin.';
+        els.endSummary.textContent = DIFFICULTIES[state.difficulty].label + ' seviye · ' + total +
+            ' sorudan ' + state.score + ' tanesini doğru bildin.';
         els.endScore.textContent = String(state.score);
         els.endAccuracy.textContent = pct + '%';
         els.endBest.textContent = String(state.best);
@@ -657,6 +832,37 @@
     els.revealBtn.addEventListener('click', handleReveal);
     els.restartBtn.addEventListener('click', startGame);
 
+    diffButtons.forEach(function (btn) {
+        var level = btn.getAttribute('data-difficulty');
+        if (!level) return;
+
+        btn.addEventListener('pointerenter', function (event) {
+            if (event.pointerType === 'mouse') showDifficultyTip(level);
+        });
+        btn.addEventListener('pointerleave', function (event) {
+            if (event.pointerType === 'mouse') hideDifficultyTip();
+        });
+        btn.addEventListener('mouseenter', function () {
+            // PointerEvent desteklemeyen eski tarayicilar icin yedek
+            if (!window.PointerEvent) showDifficultyTip(level);
+        });
+        btn.addEventListener('mouseleave', function () {
+            if (!window.PointerEvent) hideDifficultyTip();
+        });
+        btn.addEventListener('focus', function () {
+            var keyboardFocus = false;
+            try {
+                keyboardFocus = btn.matches(':focus-visible');
+            } catch (e) { keyboardFocus = false; }
+            if (keyboardFocus) showDifficultyTip(level);
+        });
+        btn.addEventListener('blur', hideDifficultyTip);
+        btn.addEventListener('click', function () {
+            hideDifficultyTip();
+            setDifficulty(level);
+        });
+    });
+
     els.input.addEventListener('input', function () {
         if (els.input.classList.contains('is-error')) {
             els.input.classList.remove('is-error');
@@ -677,6 +883,7 @@
        Başlat
        ---------------------------------------------------------------------- */
 
+    updateDifficultyUI();
     setDataStamp();
     startGame();
 })();

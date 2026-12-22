@@ -51,6 +51,27 @@
             </div>
         </header>
 
+        <section class="difficulty-bar" id="difficultyBar" data-level="easy" aria-label="Zorluk seviyesi">
+            <div class="difficulty-main">
+                <span class="difficulty-label" id="difficultyLabel">Zorluk</span>
+                <div class="difficulty-picker-wrap">
+                    <div class="difficulty-picker" role="group" aria-labelledby="difficultyLabel">
+                        <button class="diff-btn is-active" type="button" data-difficulty="easy" aria-pressed="true" aria-describedby="difficultyTip">Kolay</button>
+                        <button class="diff-btn" type="button" data-difficulty="medium" aria-pressed="false" aria-describedby="difficultyTip">Orta</button>
+                        <button class="diff-btn" type="button" data-difficulty="hard" aria-pressed="false" aria-describedby="difficultyTip">Zor</button>
+                    </div>
+                    <div class="difficulty-tip" id="difficultyTip" data-level="easy" role="tooltip" hidden>
+                        <strong id="difficultyTipTitle">Kolay seviye</strong>
+                        <span id="difficultyTipText"></span>
+                    </div>
+                </div>
+            </div>
+            <p class="difficulty-note" aria-live="polite">
+                <strong id="difficultyNoteTitle">Kolay</strong>
+                <span id="difficultyNoteText"></span>
+            </p>
+        </section>
+
         <main class="stage">
             <section class="puzzle-card" id="puzzleCard" aria-label="Futbolcu bulmaca kartı">
                 <div class="photo-panel">

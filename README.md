@@ -8,11 +8,24 @@ Kurulum veya derleme adımı yoktur. `index.html` dosyasını tarayıcıda açma
 
 ## Nasıl oynanır?
 
+- Oyun ekranının üstündeki **Zorluk** çubuğundan seviyeni seç: **Kolay**, **Orta** veya **Zor**. Seçeneklerin üzerine gelince hangi takımların dahil olduğu bir ipucu olarak açılır; seçili seviyenin özeti çubuğun sağında yazar.
 - Ekrandaki futbolcunun adını giriş kutusuna yaz ve **Enter**'a ya da ok butonuna bas.
 - Yanlış tahminde tekrar deneyebilirsin; ikinci yanlıştan sonra isim kalıbı ipucu olarak gösterilir.
 - **Cevabı göster** butonu cevabı açar ve seriyi sıfırlar.
 - Doğru tahmin skoru ve seriyi artırır; en iyi seri tarayıcının `localStorage`'ında saklanır.
 - Tüm sorular bitince tur özeti ve yeni tur başlatma ekranı gelir.
+
+### Zorluk seviyeleri
+
+Takımlar üç popülerlik grubuna ayrılır: **en çok bilinen 12 takım**, **14 orta seviye takım** ve **10 az bilinen takım**. Soru havuzu seviyeye göre şu şekilde oluşur (seviye değiştirilince yeni tur başlar):
+
+| Seviye | En çok bilinen | Orta seviye | Az bilinen | Toplam |
+| --- | --- | --- | --- | --- |
+| Kolay | 12 takım | — | — | 12 takım · 317 oyuncu |
+| Orta | 6 takım | 14 takım | — | 20 takım · 537 oyuncu |
+| Zor | 2 takım | 14 takım | 10 takım | 26 takım · 705 oyuncu |
+
+Seçilen zorluk `localStorage`'da hatırlanır; en iyi seri her seviye için ayrı tutulur.
 
 ## Veri
 

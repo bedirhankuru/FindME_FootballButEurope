@@ -193,6 +193,203 @@ body::before {
 }
 
 /* --------------------------------------------------------------------------
+   Zorluk cubugu
+   -------------------------------------------------------------------------- */
+
+.difficulty-bar {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 10px 14px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--stroke);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.difficulty-main {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+.difficulty-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+    white-space: nowrap;
+}
+
+.difficulty-picker-wrap {
+    position: relative;
+}
+
+.difficulty-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 13px;
+    background: rgba(5, 9, 18, 0.55);
+    border: 1px solid var(--stroke);
+}
+
+.diff-btn {
+    --diff-a: #d9ff66;
+    --diff-b: #9cf24a;
+    --diff-ink: #07110a;
+    --diff-glow: rgba(198, 255, 61, 0.55);
+    appearance: none;
+    height: 34px;
+    min-width: 64px;
+    padding: 0 15px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.diff-btn[data-difficulty="medium"] {
+    --diff-a: #ffe07a;
+    --diff-b: #ffb04a;
+    --diff-ink: #241400;
+    --diff-glow: rgba(255, 176, 74, 0.5);
+}
+
+.diff-btn[data-difficulty="hard"] {
+    --diff-a: #ff9daa;
+    --diff-b: #ff6477;
+    --diff-ink: #2b050b;
+    --diff-glow: rgba(255, 100, 119, 0.5);
+}
+
+.diff-btn:hover:not(.is-active) {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.diff-btn:active {
+    transform: scale(0.97);
+}
+
+.diff-btn:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+.diff-btn.is-active {
+    color: var(--diff-ink);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--diff-a) 0%, var(--diff-b) 100%);
+    box-shadow: 0 8px 20px -10px var(--diff-glow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.difficulty-note {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 3px 7px;
+    margin-left: auto;
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.difficulty-note strong {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.difficulty-bar[data-level="medium"] .difficulty-note strong {
+    color: #ffc266;
+}
+
+.difficulty-bar[data-level="hard"] .difficulty-note strong {
+    color: #ff8a98;
+}
+
+/* Zorluk ipucu: butonun uzerine gelince (veya klavyeyle odaklaninca) acilir */
+
+.difficulty-tip {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 12px);
+    z-index: 40;
+    width: min(340px, calc(100vw - 48px));
+    padding: 11px 13px 12px;
+    border-radius: 14px;
+    text-align: left;
+    color: var(--text);
+    background: rgba(9, 17, 35, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.9), 0 0 34px -18px rgba(198, 255, 61, 0.45);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    animation: diffTipIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.difficulty-tip::after {
+    content: "";
+    position: absolute;
+    left: var(--tip-arrow, 26px);
+    top: 0;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    background: rgba(9, 17, 35, 0.97);
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    transform: rotate(45deg);
+}
+
+.difficulty-tip strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.difficulty-tip[data-level="medium"] strong {
+    color: #ffc266;
+}
+
+.difficulty-tip[data-level="hard"] strong {
+    color: #ff8a98;
+}
+
+.difficulty-tip span {
+    display: block;
+    margin-top: 5px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
    Bulmaca karti
    -------------------------------------------------------------------------- */
 
@@ -977,6 +1174,17 @@ body::before {
     }
 }
 
+@keyframes diffTipIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
 .puzzle-card.swap .photo-frame img {
     animation: photoIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -1060,6 +1268,41 @@ body::before {
 
     .stat-value {
         font-size: 19px;
+    }
+
+    .difficulty-bar {
+        padding: 10px 12px;
+        gap: 8px 12px;
+    }
+
+    .difficulty-main {
+        gap: 9px;
+    }
+
+    .diff-btn {
+        height: 32px;
+        min-width: 56px;
+        padding: 0 12px;
+        font-size: 12.5px;
+    }
+
+    .difficulty-note {
+        width: 100%;
+        margin-left: 0;
+        font-size: 11.5px;
+    }
+
+    /* Dokunmatikte genelde gorunmez; gorunurse ekranin ustunde ortalanir */
+    .difficulty-tip {
+        position: fixed;
+        left: 14px;
+        right: 14px;
+        top: 14px;
+        width: auto;
+    }
+
+    .difficulty-tip::after {
+        display: none;
     }
 
     .clues {
