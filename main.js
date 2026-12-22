@@ -781,9 +781,10 @@
         state.current = player;
         state.status = 'guessing';
 
-        // Fotograf
+        // Fotograf (yanlari dolduran bulanik arka plan icin ayni gorsel)
         els.photo.src = player.img;
         els.photo.alt = 'Gizemli futbolcu';
+        els.photo.parentElement.style.backgroundImage = 'url("' + player.img + '")';
 
         // Ülke bayrağı
         els.clueFlag.src = 'img_countries/' + player.country + '.png';
