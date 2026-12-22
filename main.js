@@ -18,121 +18,64 @@
     }
 
     /* ----------------------------------------------------------------------
-       Zorluk seviyeleri
-       - Kolay:  sadece en çok bilinen 12 takım
-       - Orta:   en çok bilinen 6 takım + 14 orta seviye takım
-       - Zor:    en çok bilinen 2 takım + 14 orta + 10 az bilinen takım
+       Zorluk seviyeleri (piyasa degerine gore, yuksekten dusuge)
+       - Kolay:  40M € ve uzeri
+       - Orta:   15-40M €
+       - Zor:    15M € alti
        ---------------------------------------------------------------------- */
 
-    var TOP_CLUBS = [
-        'real-madrid', 'barcelona', 'manchester-city', 'liverpool', 'arsenal',
-        'bayern-munchen', 'paris-saint-germain', 'manchester-united', 'inter',
-        'atletico-madrid', 'borussia-dortmund', 'galatasaray'
+    // Veteran yildizlar: kariyer sonunda degerleri dusuk olsa da kolay modda cikar
+    var VETERAN_STARS = [
+        'Lionel Messi', 'Cristiano Ronaldo', 'Robert Lewandowski', 'Luka Modric',
+        'Kevin De Bruyne', 'Mohamed Salah', 'Virgil van Dijk', 'Thibaut Courtois',
+        'Manuel Neuer', 'Toni Kroos', 'Thomas Müller', 'Neymar'
     ];
 
-    var MID_CLUBS = [
-        'aston-villa', 'roma', 'napoli', 'fc-porto', 'sporting-cp', 'rb-leipzig',
-        'fenerbahce', 'psv', 'feyenoord', 'lille', 'real-betis', 'villarreal',
-        'vfb-stuttgart', 'como-1907'
-    ];
-
-    var OTHER_CLUBS = [
-        'club-brugge', 'rc-lens', 'shakhtar', 'slavia-praha', 'aek-athens',
-        'bodo-glimt', 'lask', 'viking', 's-bratislava', 'sabah'
-    ];
-
-    // Veteren oyuncular: kariyer sonundaki yıldızlar, piyasa değeri düşük
-    var VETERAN_PLAYERS = [
-        'villarreal', 'real-betis', 's-bratislava', 'sabah',
-        'rc-lens', 'shakhtar', 'slavia-praha', 'aek-athens'
-    ];
-
+    // Zorluk = oyuncunun piyasa degeri araligi (yuksekten dusuge)
+    // minValue dahil, maxValue haric
     var DIFFICULTIES = {
         easy: {
             label: 'Kolay',
-            short: 'Değerine göre en bilinenler (40M € üzeri)',
-            desc: 'Piyasa değeri 40 milyon € üzeri ve en bilinen klublar.',
-            clubs: function () {
-                // 40M € üzeri oyuncuları TOP_CLUBLARından filtrele
-                var highValueClubs = [];
-                DATA.players.forEach(function (player) {
-                    if (player.valueM && player.valueM > 40 && !highValueClubs.includes(player.club)) {
-                        highValueClubs.push(player.club);
-                    }
-                });
-                // En çok görülen 12 takımı ekle
-                var result = TOP_CLUBS.slice(0, 12);
-                highValueClubs.forEach(function (club) {
-                    if (result.length < 12 && result.indexOf(club) === -1) {
-                        result.push(club);
-                    }
-                });
-                return result;
-            }()
+            short: 'En değerli oyuncular (40M € ve üzeri)',
+            desc: 'Piyasa değeri 40 milyon € ve üzeri oyuncular.',
+            minValue: 40,
+            maxValue: Infinity
         },
         medium: {
             label: 'Orta',
-            short: 'En çok bilinen 6 takım + 14 orta seviye (GK Hariç)',
-            desc: 'En çok bilinen takımlar azaltıldı: 6\'sı + 14 orta seviye takım. Kaleci dahil.',
-            clubs: function () {
-                // 6 top + 14 medium klubları topla, sadece oynamayan GK'lar hariç
-                var clubs = TOP_CLUBS.slice(0, 6).concat(MID_CLUBS);
-                // valueM > 15M filtresi ve GK hariç
-                var filteredClubs = [];
-                DATA.players.forEach(function (player) {
-                    if (player.pos !== 'GK' && player.valueM && player.valueM > 15 && !filteredClubs.includes(player.club)) {
-                        filteredClubs.push(player.club);
-                    }
-                });
-                // Klub listesini genişlet: mevcut club'lar + value > 15M yeni club'lar
-                var result = clubs.slice(0);
-                filteredClubs.forEach(function (club) {
-                    if (result.length < 20 && result.indexOf(club) === -1) {
-                        result.push(club);
-                    }
-                });
-                return result;
-            }()
+            short: 'Orta değerli oyuncular (15-40M €)',
+            desc: 'Piyasa değeri 15 ile 40 milyon € arasındaki oyuncular.',
+            minValue: 15,
+            maxValue: 40
         },
         hard: {
             label: 'Zor',
-            short: 'En çok bilinen 2 takım + 14 orta + 10 az bilinen (GK Hariç)',
-            desc: 'En çok bilinen takımlar iyice azaltıldı: 2\'si + 14 orta + 10 az bilinen. Kaleci dahil.',
-            clubs: function () {
-                // 2 top + 14 medium + 10 other klubları topla, GK hariç
-                var clubs = TOP_CLUBS.slice(0, 2).concat(MID_CLUBS, OTHER_CLUBS);
-                // valueM > 8M filtresi ve GK hariç
-                var filteredClubs = [];
-                DATA.players.forEach(function (player) {
-                    if (player.pos !== 'GK' && player.valueM && player.valueM > 8 && !filteredClubs.includes(player.club)) {
-                        filteredClubs.push(player.club);
-                    }
-                });
-                // Klub listesini genişlet: mevcut club'lar + value > 8M yeni club'lar
-                var result = clubs.slice(0);
-                filteredClubs.forEach(function (club) {
-                    if (result.length < 28 && result.indexOf(club) === -1) {
-                        result.push(club);
-                    }
-                });
-                return result;
-            }()
+            short: 'Düşük değerli oyuncular (15M € altı)',
+            desc: 'Piyasa değeri 15 milyon € altındaki oyuncular.',
+            minValue: 0,
+            maxValue: 15
         }
     };
 
     var DIFFICULTY_ORDER = ['easy', 'medium', 'hard'];
     var levelPools = {};
 
+    function isVeteranStar(player) {
+        var name = String(player.name || '').toLowerCase();
+        for (var i = 0; i < VETERAN_STARS.length; i++) {
+            if (name.indexOf(VETERAN_STARS[i].toLowerCase()) !== -1) return true;
+        }
+        return false;
+    }
+
     DIFFICULTY_ORDER.forEach(function (level) {
-        var clubs = DIFFICULTIES[level].clubs;
-        // Kolay mod için clubs fonksiyonu olabilir
-        var clubList = typeof clubs === 'function' ? clubs() : clubs;
-        var slugSet = {};
-        clubList.forEach(function (slug) { slugSet[slug] = true; });
+        var def = DIFFICULTIES[level];
         levelPools[level] = {
-            slugs: clubList,
             players: DATA.players.filter(function (player) {
-                return slugSet[player.club] === true;
+                var value = player.valueM || 0;
+                // Veteran yildizlar degeri dusuk olsa da kolay modda cikar
+                if (level === 'easy' && isVeteranStar(player)) return true;
+                return value >= def.minValue && value < def.maxValue;
             })
         };
     });
@@ -781,8 +724,7 @@
         els.difficultyTip.setAttribute('data-level', level);
         els.difficultyTipTitle.textContent = def.label + ' seviye';
         els.difficultyTipText.textContent = def.desc + ' Toplam ' + pool.players.length +
-            ' oyuncu. Başarı hedefi: ' + ACHIEVEMENTS[level].target + ' seri. Takımlar: ' +
-            pool.slugs.map(clubDisplayName).join(', ') + '.';
+            ' oyuncu. Başarı hedefi: ' + ACHIEVEMENTS[level].target + ' seri.';
     }
 
     function showDifficultyTip(level) {
@@ -1085,9 +1027,35 @@
        Tur başı / sonu
        ---------------------------------------------------------------------- */
 
+    // Ayni takimdan arka arkaya soru gelmesin: takimlara gore grupla, sirayla dagit
+    function buildQueue(players, count) {
+        var byClub = {};
+        players.forEach(function (player) {
+            if (!byClub[player.club]) byClub[player.club] = [];
+            byClub[player.club].push(player);
+        });
+
+        var groups = shuffle(Object.keys(byClub).map(function (club) {
+            return shuffle(byClub[club]);
+        }));
+
+        var queue = [];
+        var added = true;
+        while (queue.length < count && added) {
+            added = false;
+            for (var i = 0; i < groups.length && queue.length < count; i++) {
+                if (groups[i].length > 0) {
+                    queue.push(groups[i].shift());
+                    added = true;
+                }
+            }
+        }
+        return queue;
+    }
+
     function startGame() {
         var pool = levelPools[state.difficulty] || levelPools.easy;
-        state.queue = shuffle((pool.players.length ? pool.players : DATA.players).slice(0, 10));
+        state.queue = buildQueue(pool.players.length ? pool.players : DATA.players, 10);
         state.index = 0;
         state.score = 0;
         state.status = 'guessing';
