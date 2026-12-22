@@ -41,24 +41,82 @@
         'bodo-glimt', 'lask', 'viking', 's-bratislava', 'sabah'
     ];
 
+    // Veteren oyuncular: kariyer sonundaki yıldızlar, piyasa değeri düşük
+    var VETERAN_PLAYERS = [
+        'villarreal', 'real-betis', 's-bratislava', 'sabah',
+        'rc-lens', 'shakhtar', 'slavia-praha', 'aek-athens'
+    ];
+
     var DIFFICULTIES = {
         easy: {
             label: 'Kolay',
-            short: 'Sadece en çok bilinen 12 takım',
-            desc: 'Sadece en çok bilinen 12 takım.',
-            clubs: TOP_CLUBS.slice()
+            short: 'Değerine göre en bilinenler (40M € üzeri)',
+            desc: 'Piyasa değeri 40 milyon € üzeri ve en bilinen klublar.',
+            clubs: function () {
+                // 40M € üzeri oyuncuları TOP_CLUBLARından filtrele
+                var highValueClubs = [];
+                DATA.players.forEach(function (player) {
+                    if (player.valueM && player.valueM > 40 && !highValueClubs.includes(player.club)) {
+                        highValueClubs.push(player.club);
+                    }
+                });
+                // En çok görülen 12 takımı ekle
+                var result = TOP_CLUBS.slice(0, 12);
+                highValueClubs.forEach(function (club) {
+                    if (result.length < 12 && result.indexOf(club) === -1) {
+                        result.push(club);
+                    }
+                });
+                return result;
+            }()
         },
         medium: {
             label: 'Orta',
-            short: 'En çok bilinen 6 takım + 14 orta seviye takım',
-            desc: 'En çok bilinen takımlar azaltıldı: 6\'sı + 14 orta seviye takım.',
-            clubs: TOP_CLUBS.slice(0, 6).concat(MID_CLUBS)
+            short: 'En çok bilinen 6 takım + 14 orta seviye (GK Hariç)',
+            desc: 'En çok bilinen takımlar azaltıldı: 6\'sı + 14 orta seviye takım. Kaleci dahil.',
+            clubs: function () {
+                // 6 top + 14 medium klubları topla, sadece oynamayan GK'lar hariç
+                var clubs = TOP_CLUBS.slice(0, 6).concat(MID_CLUBS);
+                // valueM > 15M filtresi ve GK hariç
+                var filteredClubs = [];
+                DATA.players.forEach(function (player) {
+                    if (player.pos !== 'GK' && player.valueM && player.valueM > 15 && !filteredClubs.includes(player.club)) {
+                        filteredClubs.push(player.club);
+                    }
+                });
+                // Klub listesini genişlet: mevcut club'lar + value > 15M yeni club'lar
+                var result = clubs.slice(0);
+                filteredClubs.forEach(function (club) {
+                    if (result.length < 20 && result.indexOf(club) === -1) {
+                        result.push(club);
+                    }
+                });
+                return result;
+            }()
         },
         hard: {
             label: 'Zor',
-            short: 'En çok bilinen 2 takım + 14 orta + 10 az bilinen takım',
-            desc: 'En çok bilinen takımlar iyice azaltıldı: 2\'si + 14 orta + 10 az bilinen takım.',
-            clubs: TOP_CLUBS.slice(0, 2).concat(MID_CLUBS, OTHER_CLUBS)
+            short: 'En çok bilinen 2 takım + 14 orta + 10 az bilinen (GK Hariç)',
+            desc: 'En çok bilinen takımlar iyice azaltıldı: 2\'si + 14 orta + 10 az bilinen. Kaleci dahil.',
+            clubs: function () {
+                // 2 top + 14 medium + 10 other klubları topla, GK hariç
+                var clubs = TOP_CLUBS.slice(0, 2).concat(MID_CLUBS, OTHER_CLUBS);
+                // valueM > 8M filtresi ve GK hariç
+                var filteredClubs = [];
+                DATA.players.forEach(function (player) {
+                    if (player.pos !== 'GK' && player.valueM && player.valueM > 8 && !filteredClubs.includes(player.club)) {
+                        filteredClubs.push(player.club);
+                    }
+                });
+                // Klub listesini genişlet: mevcut club'lar + value > 8M yeni club'lar
+                var result = clubs.slice(0);
+                filteredClubs.forEach(function (club) {
+                    if (result.length < 28 && result.indexOf(club) === -1) {
+                        result.push(club);
+                    }
+                });
+                return result;
+            }()
         }
     };
 
@@ -66,11 +124,13 @@
     var levelPools = {};
 
     DIFFICULTY_ORDER.forEach(function (level) {
-        var slugs = DIFFICULTIES[level].clubs;
+        var clubs = DIFFICULTIES[level].clubs;
+        // Kolay mod için clubs fonksiyonu olabilir
+        var clubList = typeof clubs === 'function' ? clubs() : clubs;
         var slugSet = {};
-        slugs.forEach(function (slug) { slugSet[slug] = true; });
+        clubList.forEach(function (slug) { slugSet[slug] = true; });
         levelPools[level] = {
-            slugs: slugs,
+            slugs: clubList,
             players: DATA.players.filter(function (player) {
                 return slugSet[player.club] === true;
             })
@@ -1178,6 +1238,17 @@
             trapModalFocus(event, els.achievementsModal.querySelector('.ach-modal-card'));
         }
     });
+
+    // Klavye kısayolları: 1-4 tuşları ile seçenek seçimi
+    document.addEventListener('keydown', function (event) {
+        if (state.status !== 'guessing') return;
+        if (event.key >= '1' && event.key <= '4') {
+            var index = parseInt(event.key, 10) - 1;
+            if (optionEls[index] && !optionEls[index].disabled) {
+                handleOptionSelect(index);
+            }
+        }
+    }, true);
 
     els.primaryBtn.addEventListener('click', advance);
     els.revealBtn.addEventListener('click', handleReveal);

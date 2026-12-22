@@ -1887,6 +1887,25 @@ body::before {
 }
 
 @media (max-width: 640px) {
+    .options-panel {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .option-btn {
+        min-height: 48px;
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+
+    .option-key {
+        width: 32px;
+        height: 32px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 640px) {
     body {
         padding: 20px 14px 26px;
     }
