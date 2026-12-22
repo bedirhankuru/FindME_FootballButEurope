@@ -9,7 +9,9 @@
 
     Kullanim:
         powershell -ExecutionPolicy Bypass -File tools\fetch-data.ps1
+            (varsayilan: 36 takimin uygun TUM kadro oyunculari)
         powershell -ExecutionPolicy Bypass -File tools\fetch-data.ps1 -PerClub 10
+            (takim basina en degerli 10 oyuncu ile sinirla)
         powershell -ExecutionPolicy Bypass -File tools\fetch-data.ps1 -OnlyClub barcelona -PerClub 2
 
     Cikti:
@@ -17,7 +19,8 @@
         img_players/<id>.jpg -> oyuncu fotograflari
 #>
 param(
-    [int]$PerClub = 8,
+    # 0 = takimdaki uygun tum oyuncular; >0 ise takim basina en degerli o kadar oyuncu
+    [int]$PerClub = 0,
     [string]$OnlyClub = '',
     [int]$MinMarketValueM = 0,
     [switch]$SquadsOnly,
@@ -47,7 +50,15 @@ function Write-Log {
     param([string]$Message)
     $line = '[{0}] {1}' -f (Get-Date -Format 'HH:mm:ss'), $Message
     Write-Host $line
-    Add-Content -Path $logFile -Value $line -Encoding UTF8
+    # Baska bir surec log dosyasini okurken kisa sureli kilit hatasi olabilir; tekrar dene
+    for ($i = 0; $i -lt 6; $i++) {
+        try {
+            Add-Content -Path $logFile -Value $line -Encoding UTF8 -ErrorAction Stop
+            break
+        } catch {
+            Start-Sleep -Milliseconds 150
+        }
+    }
 }
 
 # ---------------------------------------------------------------------------
@@ -168,6 +179,52 @@ function Get-AsciiText {
     return $ascii
 }
 
+function Test-ImageFile {
+    param([string]$Path)
+    # Yarim/bozuk indirilmis gorselleri yakalar (kucuk dosya, eksik JPEG/PNG sonu)
+    try {
+        if (-not (Test-Path $Path)) { return $false }
+        $len = (Get-Item $Path).Length
+        if ($len -lt 2000) { return $false }
+        if ($Path -match '\.png$') {
+            $fs = [System.IO.File]::OpenRead($Path)
+            try {
+                $tailSize = [int][Math]::Min(32, $len)
+                [void]$fs.Seek(-$tailSize, [System.IO.SeekOrigin]::End)
+                $buf = New-Object byte[] $tailSize
+                [void]$fs.Read($buf, 0, $tailSize)
+            } finally { $fs.Close() }
+            $tailText = [System.Text.Encoding]::ASCII.GetString($buf)
+            return ($tailText -match 'IEND')
+        }
+        if ($Path -match '\.(jpg|jpeg)$') {
+            $fs = [System.IO.File]::OpenRead($Path)
+            try {
+                [void]$fs.Seek(-2, [System.IO.SeekOrigin]::End)
+                $buf = New-Object byte[] 2
+                [void]$fs.Read($buf, 0, 2)
+            } finally { $fs.Close() }
+            return ($buf[0] -eq 0xFF -and $buf[1] -eq 0xD9)
+        }
+        return $true
+    } catch {
+        return $false
+    }
+}
+
+function Invoke-Curl {
+    param([string[]]$Arguments)
+    # curl stderr yazdiginda PowerShell 5.1'in hata firlatmasini engelle
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $out = & curl.exe @Arguments 2>$null
+        return (($out | Out-String).Trim())
+    } finally {
+        $ErrorActionPreference = $prevEap
+    }
+}
+
 function Get-JinaPage {
     param([string]$Url, [string]$CacheFile)
 
@@ -186,7 +243,7 @@ function Get-JinaPage {
         $script:requestCount++
 
         $tmp = "$CacheFile.tmp"
-        $code = & curl.exe -sS -L --max-time 90 -o $tmp -w '%{http_code}' $proxy 2>$null
+        $code = Invoke-Curl -Arguments @('-sS', '-L', '--max-time', '90', '-o', $tmp, '-w', '%{http_code}', $proxy)
         $len = 0
         if (Test-Path $tmp) { $len = (Get-Item $tmp).Length }
         $txt = ''
@@ -308,21 +365,85 @@ if ($SquadsOnly) {
 }
 
 # ===========================================================================
-# 2) Her takimdan en degerli oyunculari sec, profillerini cek
+# 2) Her takimdan uygun oyunculari sec (varsayilan: tumu), profillerini cek
 # ===========================================================================
-Write-Log ("=== Profiller ve fotograflar cekiliyor (takim basina en fazla {0}) ===" -f $PerClub)
+$scopeText = if ($PerClub -gt 0) { 'takim basina en fazla ' + $PerClub + ' oyuncu' } else { 'tum uygun kadro oyunculari' }
+Write-Log ("=== Profiller ve fotograflar cekiliyor ({0}) ===" -f $scopeText)
 
 $outPlayers = New-Object System.Collections.ArrayList
+$outIds = @{}
 $totalSelected = 0
+
+function Write-DataFile {
+    param([switch]$CleanupImages)
+
+    $clubMeta = [ordered]@{}
+    foreach ($c in $clubs) {
+        $clubMeta[$c.key] = [ordered]@{
+            name = $c.name
+            logo = 'uclTeams_img/' + $c.logo + '.football-logos.cc.png'
+        }
+    }
+
+    $playerLines = @()
+    foreach ($pl in $outPlayers) { $playerLines += ('      ' + ($pl | ConvertTo-Json -Compress -Depth 5)) }
+
+    $now = Get-Date
+    $turkiyeNow = [System.TimeZoneInfo]::ConvertTimeBySystemTimeZoneId($now, 'Turkey Standard Time')
+    $stamp = $turkiyeNow.ToString('dd.MM.yyyy HH:mm')
+
+    $js = @"
+// Otomatik olusturuldu: tools/fetch-data.ps1
+// Kaynak: Transfermarkt (https://www.transfermarkt.com) - alinma zamani: $stamp (TRT)
+// Bu dosya elle duzenlenmek yerine script tekrar calistirilarak guncellenmelidir.
+window.FOOTBALL_DATA = {
+  source: "Transfermarkt",
+  competition: "UEFA Champions League 2026/27",
+  generatedAt: "$($turkiyeNow.ToString('yyyy-MM-dd HH:mm'))",
+  clubs: $(($clubMeta | ConvertTo-Json -Depth 4 -Compress)),
+  players: [
+$($playerLines -join ",`n")
+  ]
+};
+"@
+    $dataFile = Join-Path $dataDir 'players.js'
+    for ($wi = 0; $wi -lt 6; $wi++) {
+        try {
+            [System.IO.File]::WriteAllText($dataFile, $js, (New-Object System.Text.UTF8Encoding($false)))
+            break
+        } catch {
+            Start-Sleep -Milliseconds 200
+        }
+    }
+
+    $removed = 0
+    if ($CleanupImages) {
+        # Artik veri setinde olmayan eski oyuncu fotograflarini temizle
+        $keepImages = @{}
+        foreach ($pl in $outPlayers) { $keepImages[[System.IO.Path]::GetFileName($pl.img)] = $true }
+        Get-ChildItem $imgDir -File -ErrorAction SilentlyContinue | ForEach-Object {
+            if (-not $keepImages.ContainsKey($_.Name)) {
+                Remove-Item -Force $_.FullName
+                $removed++
+            }
+        }
+    }
+    return $removed
+}
 
 foreach ($club in $selectedClubs) {
     if (-not $squads.ContainsKey($club.key)) { continue }
 
-    $picked = @($squads[$club.key] | Where-Object { $_.marketValueM -ge $MinMarketValueM } | Sort-Object marketValueM -Descending | Select-Object -First $PerClub)
+    $candidates = @($squads[$club.key] | Where-Object { $_.marketValueM -ge $MinMarketValueM } | Sort-Object marketValueM -Descending)
+    if ($PerClub -gt 0) { $picked = @($candidates | Select-Object -First $PerClub) } else { $picked = $candidates }
     Write-Log ("--- {0}: {1} oyuncu isleniyor ---" -f $club.key, $picked.Count)
 
     foreach ($p in $picked) {
         $totalSelected++
+        if ($outIds.ContainsKey($p.id)) {
+            Write-Log ("  - {0} ({1}): daha once baska takimdan eklendi, atlandi" -f $p.name, $p.id)
+            continue
+        }
         $profCache = Join-Path $profDir ($p.id + '.md')
         $profText = Get-JinaPage -Url $p.profileUrl -CacheFile $profCache
         if (-not $profText) { Write-Log ("  x {0} ({1}): profil alinamadi" -f $p.name, $p.id); continue }
@@ -364,20 +485,26 @@ foreach ($club in $selectedClubs) {
         $imgOk = $true
         if (-not $SkipImages) {
             $needDownload = $true
-            if ((Test-Path $imgPath) -and ((Get-Item $imgPath).Length -gt 2000)) { $needDownload = $false }
+            if ((Test-Path $imgPath) -and (Test-ImageFile -Path $imgPath)) { $needDownload = $false }
             if ($needDownload) {
                 $imgUrl = 'https://img.a.transfermarkt.technology/portrait/big/{0}-{1}.{2}?lm={3}' -f $p.id, $p.imgTs, $imgExt, $p.imgLm
                 $ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-                $code = & curl.exe -sS -L -A $ua -e 'https://www.transfermarkt.com/' -o $imgPath -w '%{http_code}' --max-time 40 $imgUrl 2>$null
-                if ("$code" -ne '200' -or -not (Test-Path $imgPath) -or ((Get-Item $imgPath).Length -lt 2000)) {
-                    Write-Log ("  x {0} ({1}): fotograf indirilemedi (HTTP {2})" -f $p.name, $p.id, $code)
+                $imgOk = $false
+                $code = ''
+                for ($try = 1; $try -le 4; $try++) {
+                    $code = Invoke-Curl -Arguments @('-sS', '-L', '-A', $ua, '-e', 'https://www.transfermarkt.com/', '-o', $imgPath, '-w', '%{http_code}', '--max-time', '40', $imgUrl)
+                    if ("$code" -eq '200' -and (Test-ImageFile -Path $imgPath)) { $imgOk = $true; break }
                     if (Test-Path $imgPath) { Remove-Item -Force $imgPath }
-                    $imgOk = $false
+                    if ($try -lt 4) { Start-Sleep -Seconds (2 * $try) }
+                }
+                if (-not $imgOk) {
+                    Write-Log ("  x {0} ({1}): fotograf indirilemedi (HTTP {2}), atlandi" -f $p.name, $p.id, $code)
                 }
             }
         }
         if (-not $imgOk) { continue }
 
+        $outIds[$p.id] = $true
         [void]$outPlayers.Add([ordered]@{
             id       = [string]$p.id
             name     = $p.name
@@ -392,53 +519,17 @@ foreach ($club in $selectedClubs) {
         })
         Write-Log ("  + {0} | {1} | {2} | {3} | {4}M | ayak {5}" -f $p.name, $countryCode, $mainCode, ($alt -join '/'), $p.marketValueM, $info.foot)
     }
+
+    # Takim tamamlandikca veri dosyasini guncelle (yarida kesilse bile birikim korunur)
+    [void](Write-DataFile)
+    Write-Log ("  = {0} tamamlandi | veri dosyasinda simdilik {1} oyuncu" -f $club.key, $outPlayers.Count)
 }
 
 # ===========================================================================
-# 3) data/players.js dosyasini yaz
+# 3) data/players.js dosyasini son haliyle yaz ve eski fotograflari temizle
 # ===========================================================================
-$clubMeta = [ordered]@{}
-foreach ($club in $clubs) {
-    $clubMeta[$club.key] = [ordered]@{
-        name = $club.name
-        logo = 'uclTeams_img/' + $club.logo + '.football-logos.cc.png'
-    }
-}
-
-$playerLines = @()
-foreach ($pl in $outPlayers) { $playerLines += ('      ' + ($pl | ConvertTo-Json -Compress -Depth 5)) }
-
-$now = Get-Date
-$turkiyeNow = [System.TimeZoneInfo]::ConvertTimeBySystemTimeZoneId($now, 'Turkey Standard Time')
-$stamp = $turkiyeNow.ToString('dd.MM.yyyy HH:mm')
-
-$js = @"
-// Otomatik olusturuldu: tools/fetch-data.ps1
-// Kaynak: Transfermarkt (https://www.transfermarkt.com) - alinma zamani: $stamp (TRT)
-// Bu dosya elle duzenlenmek yerine script tekrar calistirilarak guncellenmelidir.
-window.FOOTBALL_DATA = {
-  source: "Transfermarkt",
-  competition: "UEFA Champions League 2026/27",
-  generatedAt: "$($turkiyeNow.ToString('yyyy-MM-dd HH:mm'))",
-  clubs: $(($clubMeta | ConvertTo-Json -Depth 4 -Compress)),
-  players: [
-$($playerLines -join ",`n")
-  ]
-};
-"@
+$removed = Write-DataFile -CleanupImages
 $dataFile = Join-Path $dataDir 'players.js'
-[System.IO.File]::WriteAllText($dataFile, $js, (New-Object System.Text.UTF8Encoding($false)))
-
-# Artik veri setinde olmayan eski oyuncu fotograflarini temizle
-$keepImages = @{}
-foreach ($pl in $outPlayers) { $keepImages[[System.IO.Path]::GetFileName($pl.img)] = $true }
-$removed = 0
-Get-ChildItem $imgDir -File -ErrorAction SilentlyContinue | ForEach-Object {
-    if (-not $keepImages.ContainsKey($_.Name)) {
-        Remove-Item -Force $_.FullName
-        $removed++
-    }
-}
 
 Write-Log ("=== BITTI === secilen: {0}, kaydedilen: {1}, toplam istek: {2}, silinen eski fotograf: {3}" -f $totalSelected, $outPlayers.Count, $script:requestCount, $removed)
 Write-Log ("Dosya: {0} ({1:N1} KB)" -f $dataFile, ((Get-Item $dataFile).Length / 1KB))

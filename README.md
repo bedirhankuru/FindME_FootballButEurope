@@ -17,7 +17,7 @@ Kurulum veya derleme adımı yoktur. `index.html` dosyasını tarayıcıda açma
 ## Veri
 
 - **Kaynak:** [Transfermarkt](https://www.transfermarkt.com) (kadro, mevki, kullandığı ayak, uyruk, fotoğraf)
-- **Kapsam:** 2026/27 UEFA Champions League lig fazındaki 36 takımın piyasa değerine göre en yüksek 8 oyuncusu
+- **Kapsam:** 2026/27 UEFA Champions League lig fazındaki 36 takımın kadrosunda yer alan, Transfermarkt'ta fotoğraf, uyruk, mevki ve ayak bilgisi bulunan **tüm aktif oyuncular** (kiralık olarak başka kulüpte olanlar ve eksik bilgisi olanlar hariç)
 - **Kural:** Her oyuncu için kulüp bilgisi, oynadığı tüm takımlar yerine **aktif olarak oynadığı takım** olarak gösterilir.
 - **Dosya:** `data/players.js` script tarafından otomatik üretilir, elle düzenlenmemelidir.
 - **Görseller:** Oyuncu fotoğrafları `img_players/`, ülke bayrakları `img_countries/`, takım logoları `uclTeams_img/` altında tutulur.
@@ -27,11 +27,11 @@ Kurulum veya derleme adımı yoktur. `index.html` dosyasını tarayıcıda açma
 Transfermarkt doğrudan isteklere bot koruması (AWS WAF) uyguladığı için script sayfaları `r.jina.ai` proxy'si üzerinden okur ve `tools/cache/` altında önbellekler (bu klasör `.gitignore` içindedir). Script tekrar çalıştırıldığında önbellekteki sayfaları kullanır; yarıda kalan çalışmalar kaldığı yerden devam eder.
 
 ```powershell
-# Varsayılan: takım başına en değerli 8 oyuncu
+# Varsayılan: 36 takımın tüm uygun kadro oyuncuları
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\fetch-data.ps1
 
-# Takım başına oyuncu sayısını değiştirmek için
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\fetch-data.ps1 -PerClub 12
+# İstersen takım başına en değerli N oyuncuyla sınırlayabilirsin
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\fetch-data.ps1 -PerClub 8
 
 # Sadece tek takımı denemek için
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\fetch-data.ps1 -OnlyClub galatasaray -PerClub 5
@@ -39,7 +39,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\fetch-data.ps1 -OnlyCl
 # Önbelleği yok sayıp sıfırdan çekmek için tools\cache klasörünü silin
 ```
 
-Script; oyuncunun aktif kulübünü Transfermarkt profilindeki "Current club" bilgisiyle doğrular, başka kulübe kiralık olanları ve portresi/ayak bilgisi bulunmayanları eler.
+Script; oyuncunun aktif kulübünü Transfermarkt profilindeki "Current club" bilgisiyle doğrular, başka kulübe kiralık olanları ve portresi/ayak bilgisi bulunmayanları eler. Çekim uzun sürdüğü için her takım tamamlandığında `data/players.js` o ana kadar toplanan oyuncularla güncellenir; yarıda kesilse bile biriken veri korunur ve tekrar çalıştırıldığında önbellekten devam eder. Sonuçları doğrulamak için `powershell -NoProfile -ExecutionPolicy Bypass -File tools\verify-data.ps1` çalıştırılabilir.
 
 ## Dosya yapısı
 
