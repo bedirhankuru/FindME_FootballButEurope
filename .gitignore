@@ -1,0 +1,7 @@
+# Veri cekimi onbellegi (r.jina.ai uzerinden alinan gecici sayfalar)
+tools/cache/
+
+# Isletim sistemi dosyalari
+Thumbs.db
+desktop.ini
+.DS_Store

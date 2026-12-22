@@ -1,0 +1,62 @@
+# FindME Football — UCL Futbolcu Bulmacası
+
+UEFA Champions League 2026/27 kadrolarındaki futbolcuları; fotoğraf, ülke bayrağı, oynadığı mevkiler, aktif takımı ve kullandığı ayak ipuçlarından tahmin etmeye dayalı statik web oyunu.
+
+## Çalıştırma
+
+Kurulum veya derleme adımı yoktur. `index.html` dosyasını tarayıcıda açmak yeterlidir (GitHub Pages gibi statik bir ortamda da doğrudan çalışır).
+
+## Nasıl oynanır?
+
+- Ekrandaki futbolcunun adını giriş kutusuna yaz ve **Enter**'a ya da ok butonuna bas.
+- Yanlış tahminde tekrar deneyebilirsin; ikinci yanlıştan sonra isim kalıbı ipucu olarak gösterilir.
+- **Cevabı göster** butonu cevabı açar ve seriyi sıfırlar.
+- Doğru tahmin skoru ve seriyi artırır; en iyi seri tarayıcının `localStorage`'ında saklanır.
+- Tüm sorular bitince tur özeti ve yeni tur başlatma ekranı gelir.
+
+## Veri
+
+- **Kaynak:** [Transfermarkt](https://www.transfermarkt.com) (kadro, mevki, kullandığı ayak, uyruk, fotoğraf)
+- **Kapsam:** 2026/27 UEFA Champions League lig fazındaki 36 takımın piyasa değerine göre en yüksek 8 oyuncusu
+- **Kural:** Her oyuncu için kulüp bilgisi, oynadığı tüm takımlar yerine **aktif olarak oynadığı takım** olarak gösterilir.
+- **Dosya:** `data/players.js` script tarafından otomatik üretilir, elle düzenlenmemelidir.
+- **Görseller:** Oyuncu fotoğrafları `img_players/`, ülke bayrakları `img_countries/`, takım logoları `uclTeams_img/` altında tutulur.
+
+### Veriyi güncelleme
+
+Transfermarkt doğrudan isteklere bot koruması (AWS WAF) uyguladığı için script sayfaları `r.jina.ai` proxy'si üzerinden okur ve `tools/cache/` altında önbellekler (bu klasör `.gitignore` içindedir). Script tekrar çalıştırıldığında önbellekteki sayfaları kullanır; yarıda kalan çalışmalar kaldığı yerden devam eder.
+
+```powershell
+# Varsayılan: takım başına en değerli 8 oyuncu
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\fetch-data.ps1
+
+# Takım başına oyuncu sayısını değiştirmek için
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\fetch-data.ps1 -PerClub 12
+
+# Sadece tek takımı denemek için
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\fetch-data.ps1 -OnlyClub galatasaray -PerClub 5
+
+# Önbelleği yok sayıp sıfırdan çekmek için tools\cache klasörünü silin
+```
+
+Script; oyuncunun aktif kulübünü Transfermarkt profilindeki "Current club" bilgisiyle doğrular, başka kulübe kiralık olanları ve portresi/ayak bilgisi bulunmayanları eler.
+
+## Dosya yapısı
+
+```
+index.html              Oyun arayüzü
+style.css               Tema, kart düzeni, mobil uyum, animasyonlar
+main.js                 Oyun mantığı (tahmin kontrolü, skor, tur akışı, konfeti)
+data/players.js         Otomatik üretilen oyuncu verisi (window.FOOTBALL_DATA)
+img_players/            Transfermarkt oyuncu fotoğrafları (script indirir)
+img_countries/          Ülke bayrakları (ISO 3166-1 alpha-2 dosya adları)
+uclTeams_img/           2026/27 UCL takım logoları
+tools/fetch-data.ps1    Transfermarkt veri toplama scripti
+tools/cache/            Geçici sayfa önbelleği (git'e gönderilmez)
+```
+
+## Notlar
+
+- Oyun tamamen istemci tarafında çalışır; harici bir API veya sunucu gerektirmez.
+- Fotoğraf, logo ve veriler ilgili hak sahiplerine (Transfermarkt, kulüpler, ligler) aittir; yalnızca bilgilendirme/eğlence amaçlı kullanılmıştır.
+- Tahmin eşleştirmesi Türkçe karakter ve aksanlardan bağımsızdır: `Çalhanoğlu` / `Calhanoglu`, `Fermín` / `Fermin` gibi yazımlar kabul edilir. Tam isim, soyad veya bilinen kısa isim (ör. `Pedri`) geçerlidir.
