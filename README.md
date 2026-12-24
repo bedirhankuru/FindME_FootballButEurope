@@ -1,9 +1,10 @@
 # FindME Football — Günün Futbolcusu ve Lig Bulmacası
 
-UEFA kulüp turnuvalarındaki futbolcuları ipuçlarından tahmin etmeye dayalı, tamamen tarayıcıda çalışan statik web oyunu. İki mod vardır:
+UEFA kulüp turnuvalarındaki futbolcuları ipuçlarından tahmin etmeye dayalı, tamamen tarayıcıda çalışan statik web oyunu. Üç mod vardır:
 
 - **Günün Futbolcusu** (`gunun-futbolcusu.html`): Her gün herkese aynı futbolcuyu soran, ipuçları sırayla açılan günlük bulmaca. Az ipucuyla bilen daha çok puan kazanır ve sonucunu cevabı söylemeden paylaşabilir.
 - **Lig modu** (`ucl.html`): Şu an aktif olan UEFA Champions League 2026/27 modu. Çoktan seçmeli, 10 soruluk turlar, zorluk seviyeleri, seri ve başarımlar.
+- **Takım Kur** (`takim-kur.html`): Ana sayfa kartlarından açılan, kendi 11 oyuncusunu kurma modu. Diziliş ve stil seçilir, sonra her mevkiye yalnızca orada oynayabilen oyuncular seçilir.
 
 Ana sayfa (`index.html`) günlük modu öne çıkarır; lig kartları da buradan açılır. Kurulum veya derleme adımı yoktur; `index.html` dosyasını tarayıcıda açmak yeterlidir (GitHub Pages gibi statik bir ortamda da doğrudan çalışır).
 
@@ -70,6 +71,22 @@ Veteran yıldız istisnası (`Lionel Messi`, `Cristiano Ronaldo`, `Robert Lewand
 
 Başarı ilerlemesi seviyedeki en iyi seri üzerinden hesaplanır ve `findme_football_achievements` anahtarında saklanır. Başarılar kalıcıdır: hedefe ulaşan seviye bir daha kilitlenmez; daha önce hedef seriye ulaşmış kayıtlar tamamlanmış sayılır. Başarı panosu ve kazanma penceresi klavyeyle (`Tab`, `Enter`, `Esc`) da kullanılabilir.
 
+## Takım Kur (kadro kurucu)
+
+- Ana sayfadaki lig kartlarından **Takım Kur** kartına tıklayarak `takim-kur.html` açılır; UCL kartı ve **Takım Kur** kartı kalır, Avrupa Ligi ve Konferans Ligi kartları kaldırıldı.
+- İki aşamalı akış:
+  1. **Diziliş** seç (8'li: `4-3-3`, `4-4-2`, `4-2-3-1`, `4-2-4`, `3-5-2`, `5-3-2`, `4-5-1`, `3-4-3`) ve **Stil** seç (`Defansif`, `Dengeli`, `Hücumcu`).
+  2. **Kadroyu Kur** ile sahada mevki slotları belirlenir; slot tıklanınca o mevkide oynayabilen oyuncular listelenir/araştırılır.
+- **Mevki uygunluğu:** Oyuncu yalnızca kendi `pos` veya `altPos` koduna uyan mevkiye seçilebilir. Örn. Alisson (`pos=GK`, `altPos=[]`) yalnızca `GK` slotuna; kanat oyuncusu (`ST`, `LW`, `RW`) stoperde (`GK`) oynayamaz. Aynı oyuncu birden fazla mevkiye seçilemez; dolu bir slota tıklayarak oyuncuyu değiştir veya kaldırabilirsin.
+- Slot isimleri İngilizce kısaltmalar (`GK`, `LB`, `CB`, `RB`, `CM`, `CAM`, `LM`, `RM`, `DM`, `LW`, `RW`, `ST`); aday listesinde Türkçe mevki adları (`Kaleci`, `Stoper`, ...) kullanılır.
+- Kadro özeti: seçilen oyuncu sayısı, toplam/kalansal piyasa değeri, formasyon, stil ve grup bazlı (Hücum / Orta Saha / Savunma / Kale) değerleri gösterilir.
+- Seçimler `localStorage` içinde `findme_squad_state_v1` anahtarında saklanır; sayfa yenilse aynı kadro geri gelir.
+
+### Dosya
+
+- `takim-kur.html` — sayfa iskeleti (üst bar, kurulum, saha, yan panel, oyuncu seçim penceresi)
+- `takim-kur.js` — formasyon/stil tanımları, mevki uygunluk kontrolü, kadro kurma ve kaydetme mantığı
+
 ## Veri
 
 - **Kaynak:** [Transfermarkt](https://www.transfermarkt.com) (kadro, piyasa değeri, mevki, kullandığı ayak, uyruk, fotoğraf)
@@ -105,7 +122,9 @@ index.html              Ana sayfa (Günün Futbolcusu girişi, lig kartları, oy
 gunun-futbolcusu.html   Günün Futbolcusu oyun arayüzü
 daily.js                Günlük mod mantığı (tarih/gün seçimi, ipuçları, arama, puan, paylaşım, geri sayım)
 ucl.html                UCL 2026/27 oyun arayüzü
-home.js                 Ana sayfa mantığı (sayaçlar, kilitli lig bildirimi)
+takim-kur.html          Takım Kur sayfası (diziliş, stil, mevki slotları, oyuncu seçimi)
+home.js                 Ana sayfa mantığı (sayaçlar)
+takim-kur.js            Takım Kur mantığı (formasyonlar, stiller, mevki uygunluk kuralları, kadro kaydetme)
 style.css               Tema, ana sayfa, günlük mod ve lig modu düzeni, mobil uyum, animasyonlar
 main.js                 Lig modu mantığı (çoktan seçmeli soru akışı, değer bazlı zorluk, skor, başarılar, konfeti)
 wiki-links.js           Oyuncuların Türkçe Wikipedia madde başlıkları (Transfermarkt ID → başlık)

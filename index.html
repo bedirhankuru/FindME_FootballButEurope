@@ -39,8 +39,7 @@
                 <span class="menu-divider" aria-hidden="true"></span>
                 <a class="menu-link" href="gunun-futbolcusu.html">Günün Futbolcusu</a>
                 <a class="menu-link" href="ucl.html">UCL</a>
-                <button class="menu-link is-locked" type="button" data-locked="Avrupa Ligi" aria-disabled="true">Avrupa Ligi</button>
-                <button class="menu-link is-locked" type="button" data-locked="Konferans Ligi" aria-disabled="true">Konferans Ligi</button>
+                <a class="menu-link" href="takim-kur.html">Takım Kur</a>
             </nav>
         </header>
 
@@ -82,13 +81,13 @@
             <section class="home-leagues" id="ligler" aria-labelledby="leaguesTitle">
                 <div class="home-section-head">
                     <div>
-                        <span class="home-kicker home-kicker--muted">Lig modu</span>
-                        <h2 class="home-section-title" id="leaguesTitle">Hangi ligde <em>sahasın?</em></h2>
+                        <span class="home-kicker home-kicker--muted">Oyun modları</span>
+                        <h2 class="home-section-title" id="leaguesTitle">Sahaya nasıl <em>çıkacaksın?</em></h2>
                     </div>
-                    <p class="home-section-lead">Çoktan seçmeli klasik mod: zorluk seviyeni seç, 10 soruluk turda serini büyüt ve başarıları topla.</p>
+                    <p class="home-section-lead">UCL'de çoktan seçmeli bulmacayla yıldızları tanı; Takım Kur'da dizilişi seçip uygun oyunculardan kendi 11'ini oluştur.</p>
                 </div>
 
-                <div class="league-grid" aria-label="Ligler">
+                <div class="league-grid" aria-label="Oyun modları">
                 <a class="league-card league-card--ucl is-live" href="ucl.html" aria-label="UCL - UEFA Champions League modunu aç">
                     <div class="league-card__top">
                         <span class="league-pill league-pill--live"><i class="league-dot" aria-hidden="true"></i>Aktif</span>
@@ -119,61 +118,48 @@
                     </div>
                 </a>
 
-                <button class="league-card league-card--uel is-locked" type="button" data-locked="Avrupa Ligi" aria-disabled="true">
-                    <span class="league-card__top">
-                        <span class="league-pill league-pill--soon">Yakında</span>
+                <a class="league-card league-card--squad is-live" href="takim-kur.html" aria-label="Takım Kur - diziliş seçip kendi 11'ini oluştur">
+                    <div class="league-card__top">
+                        <span class="league-pill league-pill--live"><i class="league-dot" aria-hidden="true"></i>Aktif</span>
                         <span class="league-no" aria-hidden="true">02</span>
-                    </span>
+                    </div>
 
-                    <span class="league-emblem" aria-hidden="true">
-                        <img class="league-logo" src="img_leagues/uefa-europa-league.png" alt="" width="960" height="1402">
-                    </span>
+                    <div class="league-emblem league-emblem--squad" aria-hidden="true">
+                        <svg class="squad-emblem-svg" viewBox="0 0 64 64" fill="none">
+                            <rect x="14" y="6" width="36" height="52" rx="4" stroke="rgba(255,255,255,0.58)" stroke-width="1.5"/>
+                            <path d="M14 32h36" stroke="rgba(255,255,255,0.38)" stroke-width="1.3"/>
+                            <circle cx="32" cy="32" r="6.2" stroke="rgba(255,255,255,0.38)" stroke-width="1.3"/>
+                            <rect x="24" y="6" width="16" height="6" stroke="rgba(255,255,255,0.38)" stroke-width="1.2"/>
+                            <rect x="24" y="52" width="16" height="6" stroke="rgba(255,255,255,0.38)" stroke-width="1.2"/>
+                            <circle cx="32" cy="15" r="2.7" fill="#c6ff3d"/>
+                            <circle cx="21" cy="25" r="2.5" fill="#5ee7ff"/>
+                            <circle cx="43" cy="25" r="2.5" fill="#5ee7ff"/>
+                            <circle cx="22" cy="43" r="2.5" fill="#f4f7ff"/>
+                            <circle cx="32" cy="46" r="2.5" fill="#f4f7ff"/>
+                            <circle cx="42" cy="43" r="2.5" fill="#f4f7ff"/>
+                            <circle cx="32" cy="54" r="2.6" fill="#c6ff3d"/>
+                        </svg>
+                    </div>
 
-                    <span class="league-card__body">
-                        <span class="league-eyebrow">UEFA Europa League</span>
-                        <span class="league-title">Avrupa Ligi</span>
-                        <span class="league-desc">İkinci kulvar da yolda. Oyuncu verileri eklendiğinde buradan oynayabileceksin.</span>
-                    </span>
+                    <div class="league-card__body">
+                        <span class="league-eyebrow">Kadro Kurucu</span>
+                        <h3 class="league-title">Takım Kur</h3>
+                        <p class="league-desc">Dizilişini ve oyun stilini seç; her mevkiye yalnızca orada oynayabilen oyunculardan kendi 11'ini kur.</p>
+                    </div>
 
-                    <span class="league-card__foot">
-                        <span class="league-meta league-meta--soon">Veriler hazırlanıyor</span>
+                    <div class="league-card__foot">
+                        <div class="league-meta">
+                            <span><strong>8</strong> diziliş</span>
+                            <span><strong id="squadPlayers">969</strong> oyuncu</span>
+                        </div>
                         <span class="league-cta">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/>
-                                <path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/>
+                            Kadro Kur
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h13M12 5l7 7-7 7"/>
                             </svg>
-                            Çok yakında
                         </span>
-                    </span>
-                </button>
-
-                <button class="league-card league-card--uecl is-locked" type="button" data-locked="Konferans Ligi" aria-disabled="true">
-                    <span class="league-card__top">
-                        <span class="league-pill league-pill--soon">Yakında</span>
-                        <span class="league-no" aria-hidden="true">03</span>
-                    </span>
-
-                    <span class="league-emblem" aria-hidden="true">
-                        <img class="league-logo" src="img_leagues/uefa-conference-league.png" alt="" width="960" height="952">
-                    </span>
-
-                    <span class="league-card__body">
-                        <span class="league-eyebrow">UEFA Conference League</span>
-                        <span class="league-title">Konferans Ligi</span>
-                        <span class="league-desc">Üçüncü kulvar için de aynı heyecan geliyor. Takipte kal, çok yakında burada.</span>
-                    </span>
-
-                    <span class="league-card__foot">
-                        <span class="league-meta league-meta--soon">Veriler hazırlanıyor</span>
-                        <span class="league-cta">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/>
-                                <path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/>
-                            </svg>
-                            Çok yakında
-                        </span>
-                    </span>
-                </button>
+                    </div>
+                </a>
                 </div>
             </section>
 
