@@ -309,44 +309,48 @@
        Seçim akışı: dikiliş, stil, Kadroyu Kur
        ---------------------------------------------------------------------- */
 
-    function renderFormationButtons() {
-        var grid = $('#formationGrid');
-        if (!grid) return;
-        grid.innerHTML = '';
+    function renderFormationSelect() {
+        var select = $('#formationSelect');
+        if (!select) return;
+        select.innerHTML = '';
         for (var i = 0; i < FORMATIONS.length; i++) {
-            (function (f) {
-                var btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'formation-btn' + (f.key === state.formationKey ? ' is-active' : '');
-                btn.setAttribute('data-formation', f.key);
-                btn.textContent = f.key;
-                btn.addEventListener('click', function () {
-                    setFormation(f.key);
-                    renderSetup();
-                });
-                grid.appendChild(btn);
-            })(FORMATIONS[i]);
+            var opt = document.createElement('option');
+            opt.value = FORMATIONS[i].key;
+            opt.textContent = FORMATIONS[i].key;
+            if (FORMATIONS[i].key === state.formationKey) opt.selected = true;
+            select.appendChild(opt);
         }
     }
 
-    function renderStyleButtons() {
-        var grid = $('#styleGrid');
-        if (!grid) return;
-        grid.innerHTML = '';
+    function bindFormationSelect() {
+        var select = $('#formationSelect');
+        if (!select) return;
+        select.addEventListener('change', function () {
+            setFormation(select.value);
+            renderSetup();
+        });
+    }
+
+    function renderStyleSelect() {
+        var select = $('#styleSelect');
+        if (!select) return;
+        select.innerHTML = '';
         for (var i = 0; i < STYLES.length; i++) {
-            (function (s) {
-                var btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'style-btn' + (s === state.style ? ' is-active' : '');
-                btn.setAttribute('data-style', s);
-                btn.textContent = s;
-                btn.addEventListener('click', function () {
-                    setStyle(s);
-                    renderSetup();
-                });
-                grid.appendChild(btn);
-            })(STYLES[i]);
+            var opt = document.createElement('option');
+            opt.value = STYLES[i];
+            opt.textContent = STYLES[i];
+            if (STYLES[i] === state.style) opt.selected = true;
+            select.appendChild(opt);
         }
+    }
+
+    function bindStyleSelect() {
+        var select = $('#styleSelect');
+        if (!select) return;
+        select.addEventListener('change', function () {
+            setStyle(select.value);
+            renderSetup();
+        });
     }
 
     function setFormation(key) {
@@ -358,8 +362,8 @@
     }
 
     function renderSetup() {
-        renderFormationButtons();
-        renderStyleButtons();
+        renderFormationSelect();
+        renderStyleSelect();
         renderPreview();
         updateSetupMeta();
     }
@@ -598,6 +602,9 @@
     updateSummary();
 
     /* Olaylar */
+    bindFormationSelect();
+    bindStyleSelect();
+
     var startBtn = $('#startBtn');
     if (startBtn) {
         startBtn.addEventListener('click', function () {
