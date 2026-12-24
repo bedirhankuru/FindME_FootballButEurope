@@ -663,4 +663,6 @@
             }
         });
     }
+
+    window.__squadLoaded = (window.__squadLoaded || 0) + 1;
 })();
