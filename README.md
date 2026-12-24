@@ -24,6 +24,7 @@ Ana sayfa (`index.html`) günlük modu öne çıkarır; lig kartları da buradan
 | 5 | Fotoğraf | 1 |
 
 - **Cevabı göster:** İki adımlı onay ister (`Cevabı göster` → `Emin misin? Tekrar tıkla`). Onaylanırsa doğru cevap, tüm ipuçları ve fotoğraf açılır; günlük puan 0 olur.
+- **Vikipedi bağlantısı:** Cevap açıklanınca fotoğrafın üzerindeki cevap kartında oyuncunun adı, ülke · mevki · takım bilgisi ve **Vikipedi ↗** butonu yer alır. Buton oyuncunun Türkçe Wikipedia madde sayfasını yeni sekmede açar (ör. `https://tr.wikipedia.org/wiki/Cody_Gakpo`); Türkçe maddesi bulunmayan oyuncular için Türkçe Wikipedia arama sonuçlarına gider.
 - **Sonuç ve paylaşım:** Oyun bitince sonuç paneli açılır; cevap ve tüm ipuçları görünür kalır. Paylaşım metni cevabı veya başka bir ipucu vermez:
   - Bilinen: `FindME #358: 3. ipucunda bildim`
   - Bilinemeyen: `FindME #358: bilemedim`
@@ -40,7 +41,7 @@ Ana sayfa (`index.html`) günlük modu öne çıkarır; lig kartları da buradan
 - Oyun ekranının üstündeki **Zorluk** çubuğundan seviyeni seç: **Kolay**, **Orta** veya **Zor**. Seviye değiştirilince yeni tur başlar ve seri sıfırlanır; seçim `localStorage`'da hatırlanır.
 - Her tur **10 sorudan** oluşur. Her soruda doğru cevabın yanında 3 çeldirici olmak üzere **4 seçenek** (A–D) sunulur; klavyeyle **1–4** tuşları, **Tab** ve **Enter** da kullanılabilir.
 - Yanlış seçilen seçenek elenir, `×` ile işaretlenir ve seri sıfırlanır. Aynı soruda sonradan doğru seçeneği bulsan bile o soru skora ve seriye eklenmez. Kalan seçeneklerden birini deneyebilirsin.
-- **Cevabı göster** doğru cevabı açar ve seriyi sıfırlar; sonraki soruya okla ya da butonla geçilir.
+- **Cevabı göster** doğru cevabı açar ve seriyi sıfırlar; sonraki soruya okla ya da butonla geçilir. Cevap açıklandığında cevap kartındaki **Vikipedi ↗** butonu oyuncunun Türkçe Wikipedia sayfasına gider.
 - Doğru tahmin (yanlış denemeden sonra olmadan) skoru ve seriyi bir artırır; en iyi seri her zorluk seviyesi için ayrı saklanır.
 - Üst bardaki **Başarılar** butonundan başarı panosu açılır. Seviyene göre hedef seriye ulaşınca **Başarı Tamamlandı!** penceresi açılır.
 - 10 soru tamamlanınca tur özeti ve yeni tur başlatma ekranı gelir.
@@ -75,6 +76,7 @@ Başarı ilerlemesi seviyedeki en iyi seri üzerinden hesaplanır ve `findme_foo
 - **Kapsam:** 2026/27 UEFA Champions League lig fazındaki 36 takımın kadrosunda yer alan, Transfermarkt'ta fotoğraf, uyruk, mevki ve ayak bilgisi bulunan **aktif oyuncular** (kiralık olarak başka kulüpte olanlar ve eksik bilgisi olanlar hariç)
 - **Kural:** Her oyuncu için kulüp bilgisi, oynadığı tüm takımlar yerine **aktif olarak oynadığı takım** olarak gösterilir.
 - **Dosya:** `data/players.js` script tarafından otomatik üretilir, elle düzenlenmemelidir. Günlük mod da aynı veriyi kullanır.
+- **Vikipedi eşlemesi:** `wiki-links.js`, oyuncuların Türkçe Wikipedia madde başlıklarını Wikidata'daki Transfermarkt oyuncu ID'si (P2446) üzerinden eşleştirir; 969 oyuncunun 595'inin Türkçe maddesi vardır. Listede olmayan oyuncular için cevap kartındaki buton Türkçe Wikipedia arama sayfasına yönlendirir. Bu dosya `data/players.js` içeriğini değiştirmez.
 - **Görseller:** Oyuncu fotoğrafları `img_players/`, ülke bayrakları `img_countries/`, takım logoları `uclTeams_img/` altında tutulur.
 
 ### Veriyi güncelleme
@@ -106,6 +108,7 @@ ucl.html                UCL 2026/27 oyun arayüzü
 home.js                 Ana sayfa mantığı (sayaçlar, kilitli lig bildirimi)
 style.css               Tema, ana sayfa, günlük mod ve lig modu düzeni, mobil uyum, animasyonlar
 main.js                 Lig modu mantığı (çoktan seçmeli soru akışı, değer bazlı zorluk, skor, başarılar, konfeti)
+wiki-links.js           Oyuncuların Türkçe Wikipedia madde başlıkları (Transfermarkt ID → başlık)
 data/players.js         Otomatik üretilen oyuncu verisi (window.FOOTBALL_DATA)
 img_players/            Transfermarkt oyuncu fotoğrafları (script indirir)
 img_countries/          Ülke bayrakları (ISO 3166-1 alpha-2 dosya adları)

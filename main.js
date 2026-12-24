@@ -18,6 +18,23 @@
     }
 
     /* ----------------------------------------------------------------------
+       Oyuncu Vikipedi bağlantısı
+       Türkçe Wikipedia madde başlığı wiki-links.js içinde Transfermarkt
+       oyuncu ID'sine göre tutulur; maddesi olmayanlarda arama sayfasına gider.
+       ---------------------------------------------------------------------- */
+
+    function playerWikiUrl(player) {
+        var links = window.FINDME_WIKI_LINKS || {};
+        var match = /\/spieler\/(\d+)/.exec((player && player.tmUrl) || '');
+        var tmId = match ? match[1] : '';
+        if (tmId && Object.prototype.hasOwnProperty.call(links, tmId) && links[tmId]) {
+            return 'https://tr.wikipedia.org/wiki/' + encodeURIComponent(links[tmId]);
+        }
+        return 'https://tr.wikipedia.org/w/index.php?search=' +
+            encodeURIComponent((player && player.name) || '') + '&ns0=1';
+    }
+
+    /* ----------------------------------------------------------------------
        Zorluk seviyeleri (piyasa degerine gore, yuksekten dusuge)
        - Kolay:  40M € ve uzeri
        - Orta:   15-40M €
@@ -875,7 +892,7 @@
             POS_TR[player.pos] || player.pos,
             club ? club.name : ''
         ].filter(Boolean).join(' · ');
-        els.answerLink.href = player.tmUrl;
+        els.answerLink.href = playerWikiUrl(player);
         els.answerCard.hidden = false;
 
         els.photo.alt = player.name;
