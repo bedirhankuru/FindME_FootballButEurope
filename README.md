@@ -1,32 +1,63 @@
-# FindME Football — Futbolcu Tahmin Oyunu
+# FindME Football — Günün Futbolcusu ve Lig Bulmacası
 
-UEFA kulüp turnuvalarındaki futbolcuları; fotoğraf, ülke bayrağı, oynadığı mevkiler, aktif takımı ve kullandığı ayak ipuçlarından tahmin etmeye dayalı statik web oyunu. Açılışta lig seçim ekranı (`index.html`) gelir; şu an aktif olan tek lig UEFA Champions League 2026/27 modudur (`ucl.html`).
+UEFA kulüp turnuvalarındaki futbolcuları ipuçlarından tahmin etmeye dayalı, tamamen tarayıcıda çalışan statik web oyunu. İki mod vardır:
 
-## Çalıştırma
+- **Günün Futbolcusu** (`gunun-futbolcusu.html`): Her gün herkese aynı futbolcuyu soran, ipuçları sırayla açılan günlük bulmaca. Az ipucuyla bilen daha çok puan kazanır ve sonucunu cevabı söylemeden paylaşabilir.
+- **Lig modu** (`ucl.html`): Şu an aktif olan UEFA Champions League 2026/27 modu. Çoktan seçmeli, 10 soruluk turlar, zorluk seviyeleri, seri ve başarımlar.
 
-Kurulum veya derleme adımı yoktur. `index.html` dosyasını tarayıcıda açmak yeterlidir (GitHub Pages gibi statik bir ortamda da doğrudan çalışır). Ana sayfadaki **UCL** kartı oyunu açar; oyun ekranındaki **Ligler** bağlantısıyla ana sayfaya dönülür.
+Ana sayfa (`index.html`) günlük modu öne çıkarır; lig kartları da buradan açılır. Kurulum veya derleme adımı yoktur; `index.html` dosyasını tarayıcıda açmak yeterlidir (GitHub Pages gibi statik bir ortamda da doğrudan çalışır).
 
-## Nasıl oynanır?
+## Günün Futbolcusu
 
-- Oyun ekranının üstündeki **Zorluk** çubuğundan seviyeni seç: **Kolay**, **Orta** veya **Zor**. Seçeneklerin üzerine gelince hangi takımların dahil olduğu bir ipucu olarak açılır; seçili seviyenin özeti çubuğun sağında yazar.
-- Her soruda doğru cevabın yanında 3 çeldirici olmak üzere **4 seçenek** (A–D) sunulur. Fotoğraf ve ipuçlarına bakarak doğru olduğunu düşündüğün seçeneğe tıkla (klavyeyle **Tab** + **Enter** da kullanılabilir).
-- Yanlış seçtiğin seçenek elenir ve `×` ile işaretlenir; kalan seçeneklerden birini deneyebilirsin. Doğru cevap seçilince ya da **Cevabı göster**'e basılınca doğru seçenek işaretlenir ve sağdaki ok ile sonraki soruya geçilir.
-- **Cevabı göster** butonu cevabı açar ve seriyi sıfırlar.
-- Doğru tahmin skoru ve seriyi artırır; en iyi seri tarayıcının `localStorage`'ında saklanır.
-- Üst bardaki **Başarılar** butonundan başarı panosunu açabilirsin. Seviyene göre hedef seriye ulaşınca **Başarı Tamamlandı!** penceresi açılır; üç başarının hepsi tamamlanınca tebrik mesajı gösterilir.
-- Tüm sorular bitince tur özeti ve yeni tur başlatma ekranı gelir.
+- **Her gün herkese aynı futbolcu:** Gün, Türkiye saatine (UTC+3) göre hesaplanır ve gece 00:00'da (TSİ) yenilenir. Futbolcu, tarihe ve oyuncu listesine göre deterministik olarak seçilir (`id` sırasına göre dizilmiş 969 oyuncu arasından gün numarasıyla ilerleyen sabit adım); sunucu veya API gerekmez. Gün numarası 1 Ocak 2026'dan itibaren geçen gün sayısı + 1'dir.
+- **İpuçları sırayla açılır:** `Ayak → Mevki → Ülke → Takım → Fotoğraf`. İlk açılışta yalnızca ayak ipucu görünür; istersen **Sonraki ipucu** ile tek tek açarsın. Fotoğraf beşinci ve son ipucudur.
+- **Arama ve tahmin:** Çoktan seçmeli değildir; futbolcu adını yazıp öneri listesinden seçersin ya da tam adını yazıp gönderirsin. Arama Türkçe karakter ve aksanlardan bağımsızdır (`Enzo Fernandez` → `Enzo Fernández`). Aynı adı taşıyan futbolcular (ör. iki `Alisson`) öneri listesinde ülke, mevki ve takım bilgisiyle ayrılır; bu durumda listeden seçim yapman istenir.
+- **Yanlış tahmin:** Her yeni yanlış futbolcu sıradaki ipucunu otomatik açar ve kalan puanı bir azaltır. Daha önce denenen bir isim tekrar denenemez (önerilerde `denendi` olarak görünür) ve ek ipucu tüketmez. Tüm ipuçları açıldıktan sonra da yeni tahminler 1 puanlık tabanı korur.
+- **Puanlama:** Futbolcuyu kaçıncı ipucunda bildiğine göre:
+
+| İpucu | Açılan bilgi | Puan |
+| --- | --- | --- |
+| 1 | Ayak | 5 |
+| 2 | Mevki | 4 |
+| 3 | Ülke | 3 |
+| 4 | Takım | 2 |
+| 5 | Fotoğraf | 1 |
+
+- **Cevabı göster:** İki adımlı onay ister (`Cevabı göster` → `Emin misin? Tekrar tıkla`). Onaylanırsa doğru cevap, tüm ipuçları ve fotoğraf açılır; günlük puan 0 olur.
+- **Sonuç ve paylaşım:** Oyun bitince sonuç paneli açılır; cevap ve tüm ipuçları görünür kalır. Paylaşım metni cevabı veya başka bir ipucu vermez:
+  - Bilinen: `FindME #358: 3. ipucunda bildim`
+  - Bilinemeyen: `FindME #358: bilemedim`
+  - **Kopyala** butonu panoya kopyalar (pano izni yoksa metni seçer); **WhatsApp'ta paylaş** butonu WhatsApp paylaşım bağlantısını açar.
+- **Aynı gün kilitli:** İlerleme, açılan ipuçları, yanlış denemeler ve sonuç tarayıcının `localStorage`'ında `findme_daily_state_v1` anahtarında saklanır. Sayfa yenilense de aynı gün kaldığın yerden devam eder; çözülen veya pes edilen gün tekrar oynanmaz. Gece yarısı geçince (geri sayım sıfırlanınca) sayfa yenilenir ve yeni futbolcu gelir.
+- **Klavye:** Yazarken öneriler arasında `↑` / `↓`, seçmek için `Enter`, listeyi kapatmak için `Esc`; seçtikten sonra tekrar `Enter` tahmini gönderir.
+
+### Günlük mod ekranı
+
+Üstte gün numarası, açılan ipucu sayısı ve kalan puan; altında tarih ve yeni futbolcuya kalan süre bulunur. Bulmaca kartında kilitli fotoğraf alanı ve dört ipucu kutusu (fotoğraf beşinci ipucu olarak fotoğraf alanında açılır) yer alır. Mobilde ipucu kutuları 2×2 düzene geçer.
+
+## Lig modu (UCL)
+
+- Oyun ekranının üstündeki **Zorluk** çubuğundan seviyeni seç: **Kolay**, **Orta** veya **Zor**. Seviye değiştirilince yeni tur başlar ve seri sıfırlanır; seçim `localStorage`'da hatırlanır.
+- Her tur **10 sorudan** oluşur. Her soruda doğru cevabın yanında 3 çeldirici olmak üzere **4 seçenek** (A–D) sunulur; klavyeyle **1–4** tuşları, **Tab** ve **Enter** da kullanılabilir.
+- Yanlış seçilen seçenek elenir, `×` ile işaretlenir ve seri sıfırlanır. Aynı soruda sonradan doğru seçeneği bulsan bile o soru skora ve seriye eklenmez. Kalan seçeneklerden birini deneyebilirsin.
+- **Cevabı göster** doğru cevabı açar ve seriyi sıfırlar; sonraki soruya okla ya da butonla geçilir.
+- Doğru tahmin (yanlış denemeden sonra olmadan) skoru ve seriyi bir artırır; en iyi seri her zorluk seviyesi için ayrı saklanır.
+- Üst bardaki **Başarılar** butonundan başarı panosu açılır. Seviyene göre hedef seriye ulaşınca **Başarı Tamamlandı!** penceresi açılır.
+- 10 soru tamamlanınca tur özeti ve yeni tur başlatma ekranı gelir.
+- Mobilde ipuçları 2×2 düzene geçer; fotoğraf tamamı görünecek şekilde sığdırılır ve yanları bulanık arka planla doldurulur.
+- Soru sırası takımlara göre gruplanıp sırayla dağıtılarak oluşturulur; arka arkaya aynı takımdan soru gelmez.
 
 ### Zorluk seviyeleri
 
-Takımlar üç popülerlik grubuna ayrılır: **en çok bilinen 12 takım**, **14 orta seviye takım** ve **10 az bilinen takım**. Soru havuzu seviyeye göre şu şekilde oluşur (seviye değiştirilince yeni tur başlar):
+Zorluk, takım popülerliğine değil oyuncunun piyasa değerine (`valueM`) göre belirlenir. Seviye değiştirilince yeni tur başlar; en iyi seri her seviye için ayrı tutulur.
 
-| Seviye | En çok bilinen | Orta seviye | Az bilinen | Toplam |
-| --- | --- | --- | --- | --- |
-| Kolay | 12 takım | — | — | 12 takım · 317 oyuncu |
-| Orta | 6 takım | 14 takım | — | 20 takım · 537 oyuncu |
-| Zor | 2 takım | 14 takım | 10 takım | 26 takım · 705 oyuncu |
+| Seviye | Piyasa değeri | Oyuncu havuzu |
+| --- | --- | --- |
+| Kolay | 40M € ve üzeri + veteran yıldız istisnaları | 168 oyuncu |
+| Orta | 15M € (dahil) – 40M € (hariç) | 239 oyuncu |
+| Zor | 15M € altı | 562 oyuncu |
 
-Seçilen zorluk `localStorage`'da hatırlanır; en iyi seri her seviye için ayrı tutulur.
+Veteran yıldız istisnası (`Lionel Messi`, `Cristiano Ronaldo`, `Robert Lewandowski`, `Luka Modric`, `Kevin De Bruyne`, `Mohamed Salah`, `Virgil van Dijk`, `Thibaut Courtois`, `Manuel Neuer`, `Toni Kroos`, `Thomas Müller`, `Neymar`) kariyer sonunda değeri düşse bile Kolay havuzunda yer alır. Piyasa değeri bulunmayan oyuncular 0 kabul edilir ve Zor havuzuna girer.
 
 ### Başarılar
 
@@ -36,14 +67,14 @@ Seçilen zorluk `localStorage`'da hatırlanır; en iyi seri her seviye için ayr
 | Orta Ustası | Orta | Üst üste 10 doğru cevap |
 | Zor Ustası | Zor | Üst üste 5 doğru cevap |
 
-Başarı ilerlemesi seviyedeki en iyi seri üzerinden hesaplanır ve `findme_football_achievements` anahtarında saklanır. Yanlış seçenekler seriyi bozmaz; **Cevabı göster** veya seviye değiştirmek seriyi sıfırlar. Üç başarı da tamamlandığında tebrik mesajı gösterilir.
+Başarı ilerlemesi seviyedeki en iyi seri üzerinden hesaplanır ve `findme_football_achievements` anahtarında saklanır. Başarılar kalıcıdır: hedefe ulaşan seviye bir daha kilitlenmez; daha önce hedef seriye ulaşmış kayıtlar tamamlanmış sayılır. Başarı panosu ve kazanma penceresi klavyeyle (`Tab`, `Enter`, `Esc`) da kullanılabilir.
 
 ## Veri
 
-- **Kaynak:** [Transfermarkt](https://www.transfermarkt.com) (kadro, mevki, kullandığı ayak, uyruk, fotoğraf)
-- **Kapsam:** 2026/27 UEFA Champions League lig fazındaki 36 takımın kadrosunda yer alan, Transfermarkt'ta fotoğraf, uyruk, mevki ve ayak bilgisi bulunan **tüm aktif oyuncular** (kiralık olarak başka kulüpte olanlar ve eksik bilgisi olanlar hariç)
+- **Kaynak:** [Transfermarkt](https://www.transfermarkt.com) (kadro, piyasa değeri, mevki, kullandığı ayak, uyruk, fotoğraf)
+- **Kapsam:** 2026/27 UEFA Champions League lig fazındaki 36 takımın kadrosunda yer alan, Transfermarkt'ta fotoğraf, uyruk, mevki ve ayak bilgisi bulunan **aktif oyuncular** (kiralık olarak başka kulüpte olanlar ve eksik bilgisi olanlar hariç)
 - **Kural:** Her oyuncu için kulüp bilgisi, oynadığı tüm takımlar yerine **aktif olarak oynadığı takım** olarak gösterilir.
-- **Dosya:** `data/players.js` script tarafından otomatik üretilir, elle düzenlenmemelidir.
+- **Dosya:** `data/players.js` script tarafından otomatik üretilir, elle düzenlenmemelidir. Günlük mod da aynı veriyi kullanır.
 - **Görseller:** Oyuncu fotoğrafları `img_players/`, ülke bayrakları `img_countries/`, takım logoları `uclTeams_img/` altında tutulur.
 
 ### Veriyi güncelleme
@@ -60,7 +91,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\fetch-data.ps1 -PerClu
 # Sadece tek takımı denemek için
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\fetch-data.ps1 -OnlyClub galatasaray -PerClub 5
 
-# Önbelleği yok sayıp sıfırdan çekmek için tools\cache klasörünü silin
+# Önbelleği yok sayıp sıfırdan çekmek için tools/cache klasörünü silin
 ```
 
 Script; oyuncunun aktif kulübünü Transfermarkt profilindeki "Current club" bilgisiyle doğrular, başka kulübe kiralık olanları ve portresi/ayak bilgisi bulunmayanları eler. Çekim uzun sürdüğü için her takım tamamlandığında `data/players.js` o ana kadar toplanan oyuncularla güncellenir; yarıda kesilse bile biriken veri korunur ve tekrar çalıştırıldığında önbellekten devam eder. Sonuçları doğrulamak için `powershell -NoProfile -ExecutionPolicy Bypass -File tools\verify-data.ps1` çalıştırılabilir.
@@ -68,11 +99,13 @@ Script; oyuncunun aktif kulübünü Transfermarkt profilindeki "Current club" bi
 ## Dosya yapısı
 
 ```
-index.html              Ana sayfa (lig kartları, oyuncu/takım sayacı, "yakında" bildirimi)
+index.html              Ana sayfa (Günün Futbolcusu girişi, lig kartları, oyuncu/takım sayacı)
+gunun-futbolcusu.html   Günün Futbolcusu oyun arayüzü
+daily.js                Günlük mod mantığı (tarih/gün seçimi, ipuçları, arama, puan, paylaşım, geri sayım)
 ucl.html                UCL 2026/27 oyun arayüzü
 home.js                 Ana sayfa mantığı (sayaçlar, kilitli lig bildirimi)
-style.css               Tema, ana sayfa ve oyun düzeni, mobil uyum, animasyonlar
-main.js                 Oyun mantığı (çoktan seçmeli soru akışı, seçenek üretimi, skor, başarılar, konfeti)
+style.css               Tema, ana sayfa, günlük mod ve lig modu düzeni, mobil uyum, animasyonlar
+main.js                 Lig modu mantığı (çoktan seçmeli soru akışı, değer bazlı zorluk, skor, başarılar, konfeti)
 data/players.js         Otomatik üretilen oyuncu verisi (window.FOOTBALL_DATA)
 img_players/            Transfermarkt oyuncu fotoğrafları (script indirir)
 img_countries/          Ülke bayrakları (ISO 3166-1 alpha-2 dosya adları)
@@ -84,7 +117,7 @@ tools/cache/            Geçici sayfa önbelleği (git'e gönderilmez)
 
 ## Notlar
 
-- Oyun tamamen istemci tarafında çalışır; harici bir API veya sunucu gerektirmez.
+- Oyun tamamen istemci tarafında çalışır; harici bir API veya sunucu gerektirmez. Günlük modda sunucu olmadığından ilerleme yalnızca o tarayıcıda saklanır; farklı cihazlar arasında senkronize edilmez.
+- Günlük modda herkes aynı futbolcuyu görür; ancak gün dönümü Türkiye saatine göre hesaplanır, bu yüzden farklı saat dilimlerindeki oyuncular için yerel saat farklı görünebilir.
 - Fotoğraf, logo ve veriler ilgili hak sahiplerine (Transfermarkt, kulüpler, ligler) aittir; yalnızca bilgilendirme/eğlence amaçlı kullanılmıştır.
-- Seçenekler doğru cevap + 3 çeldiriciden oluşur; çeldiriciler önce aynı takım ve mevkiden, sonra aynı mevkiden, aynı takımdan, aynı ülkeden ve son olarak seviyenin oyuncu havuzundan rastgele seçilir. Aynı isimli iki oyuncu aynı soruda seçenek olarak yan yana gelmez; dört seçenek her soruda karıştırılarak gösterilir.
-- Başarılar kalıcıdır: hedefe ulaşan seviye bir daha kilitlenmez. Daha önce hedef seriye ulaşmış kayıtlar ilk açılışta tamamlanmış sayılır; başarı panosu ve kazanma penceresi klavyeyle (`Tab`, `Enter`, `Esc`) da kullanılabilir.
+- Lig modunda seçenekler doğru cevap + 3 çeldiriciden oluşur; çeldiriciler önce aynı takım ve mevkiden, sonra aynı mevkiden, aynı takımdan, aynı ülkeden ve son olarak seviyenin oyuncu havuzundan seçilir. Aynı isimli iki oyuncu aynı soruda seçenek olarak yan yana gelmez; dört seçenek her soruda karıştırılarak gösterilir.

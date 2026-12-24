@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FindME Football | Futbolcu Tahmin Oyunu</title>
-    <meta name="description" content="UEFA kulüp turnuvalarındaki futbolcuları fotoğraf, ülke, mevki, takım ve ayak ipuçlarından tahmin et. Ligini seç ve oynamaya başla.">
+    <title>FindME Football | Günün Futbolcusu ve Lig Bulmacası</title>
+    <meta name="description" content="Her gün herkese aynı futbolcuyu ayak, mevki, ülke, takım ve fotoğraf ipuçlarıyla tahmin et. Az ipucuyla bil, puanını paylaş; lig modunda çoktan seçmeli oyna.">
     <meta name="theme-color" content="#050912">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23c6ff3d'/%3E%3Ccircle cx='50' cy='50' r='28' fill='%230b1224'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
@@ -37,6 +37,7 @@
                     Ligler
                 </a>
                 <span class="menu-divider" aria-hidden="true"></span>
+                <a class="menu-link" href="gunun-futbolcusu.html">Günün Futbolcusu</a>
                 <a class="menu-link" href="ucl.html">UCL</a>
                 <button class="menu-link is-locked" type="button" data-locked="Avrupa Ligi" aria-disabled="true">Avrupa Ligi</button>
                 <button class="menu-link is-locked" type="button" data-locked="Konferans Ligi" aria-disabled="true">Konferans Ligi</button>
@@ -44,13 +45,50 @@
         </header>
 
         <main class="home-main">
-            <section class="home-hero">
-                <span class="home-kicker">Ligini seç · Tahmin et · Öğren</span>
-                <h2 class="home-title">Hangi ligde <em>sahasın?</em></h2>
-                <p class="home-lead">Fotoğrafa ve ipuçlarına bak; ülke, mevki, aktif takım ve ayak bilgisinden futbolcuyu bul. Başlamak için aşağıdan bir lig seç.</p>
+            <section class="home-hero home-hero--daily">
+                <span class="home-kicker">Her gün yeni futbolcu · Herkese aynı</span>
+                <h2 class="home-title">Günün futbolcusu <em>kim?</em></h2>
+                <p class="home-lead">Ayak, mevki, ülke, takım ve fotoğraf ipuçları sırayla açılır. Ne kadar az ipucuyla bilirsen o kadar çok puan kazanırsın: <strong>5, 4, 3, 2, 1</strong>.</p>
+                <div class="home-daily-cta-row">
+                    <a class="home-daily-cta" href="gunun-futbolcusu.html">
+                        <span class="home-daily-cta-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none"/>
+                            </svg>
+                        </span>
+                        <span class="home-daily-cta-text">
+                            <strong>Bugünün futbolcusunu oyna</strong>
+                            <span>5 ipucu · 5 puan · Tek futbolcu</span>
+                        </span>
+                        <svg class="home-daily-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h13M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+                <div class="home-daily-road" aria-label="İpucu sırası ve puanları">
+                    <span><b>1</b> Ayak <em>5p</em></span>
+                    <i aria-hidden="true">→</i>
+                    <span><b>2</b> Mevki <em>4p</em></span>
+                    <i aria-hidden="true">→</i>
+                    <span><b>3</b> Ülke <em>3p</em></span>
+                    <i aria-hidden="true">→</i>
+                    <span><b>4</b> Takım <em>2p</em></span>
+                    <i aria-hidden="true">→</i>
+                    <span><b>5</b> Fotoğraf <em>1p</em></span>
+                </div>
             </section>
 
-            <section class="league-grid" aria-label="Ligler">
+            <section class="home-leagues" id="ligler" aria-labelledby="leaguesTitle">
+                <div class="home-section-head">
+                    <div>
+                        <span class="home-kicker home-kicker--muted">Lig modu</span>
+                        <h2 class="home-section-title" id="leaguesTitle">Hangi ligde <em>sahasın?</em></h2>
+                    </div>
+                    <p class="home-section-lead">Çoktan seçmeli klasik mod: zorluk seviyeni seç, 10 soruluk turda serini büyüt ve başarıları topla.</p>
+                </div>
+
+                <div class="league-grid" aria-label="Ligler">
                 <a class="league-card league-card--ucl is-live" href="ucl.html" aria-label="UCL - UEFA Champions League modunu aç">
                     <div class="league-card__top">
                         <span class="league-pill league-pill--live"><i class="league-dot" aria-hidden="true"></i>Aktif</span>
@@ -136,37 +174,38 @@
                         </span>
                     </span>
                 </button>
+                </div>
             </section>
 
             <section class="home-how" aria-labelledby="howTitle">
-                <h2 class="how-title" id="howTitle">Nasıl oynanır?</h2>
+                <h2 class="how-title" id="howTitle">Günün futbolcusu nasıl oynanır?</h2>
                 <ol class="how-list">
                     <li>
                         <span class="how-no" aria-hidden="true">1</span>
                         <div>
-                            <strong>Fotoğrafa bak</strong>
-                            <span class="how-text">Gizemli futbolcunun yüzü tek ipucun değil; diğer işaretleri de birleştir.</span>
+                            <strong>Her gün tek futbolcu</strong>
+                            <span class="how-text">Gece yarısı (TSİ) yenilenen bulmaca herkese aynı futbolcuyu sorar. Her gün tek bulmaca; yanlış tahmin sıradaki ipucunu açar.</span>
                         </div>
                     </li>
                     <li>
                         <span class="how-no" aria-hidden="true">2</span>
                         <div>
-                            <strong>İpuçlarını oku</strong>
-                            <span class="how-text">Ülke bayrağı, oynadığı mevkiler, aktif takımı ve kullandığı ayak yanında.</span>
+                            <strong>İpuçları sırayla açılır</strong>
+                            <span class="how-text">Ayak → mevki → ülke → takım → fotoğraf. İstersen bekle, istersen sıradaki ipucunu aç.</span>
                         </div>
                     </li>
                     <li>
                         <span class="how-no" aria-hidden="true">3</span>
                         <div>
-                            <strong>4 seçenekten seç</strong>
-                            <span class="how-text">Doğru seçenek skoru ve seriyi artırır. Takılırsan cevabı gösterebilir ya da zorluk seviyeni değiştirebilirsin.</span>
+                            <strong>Az ipucu, çok puan</strong>
+                            <span class="how-text">1. ipucunda 5, 2.'de 4, 3.'te 3, 4.'te 2, 5.'te 1 puan. Yanlış tahmin sıradaki ipucunu açar.</span>
                         </div>
                     </li>
                     <li>
                         <span class="how-no" aria-hidden="true">4</span>
                         <div>
-                            <strong>Başarıları topla</strong>
-                            <span class="how-text">Kolay'da 30, Orta'da 10, Zor'da 5 doğru cevabı üst üste bilerek başarıları tamamla.</span>
+                            <strong>Sonucunu paylaş</strong>
+                            <span class="how-text">Cevabı söylemeden “FindME #12: 3. ipucunda bildim” gibi bir mesajı kopyala, WhatsApp'ta paylaş.</span>
                         </div>
                     </li>
                 </ol>
@@ -175,7 +214,7 @@
 
         <footer class="footer">
             Veri kaynağı: <a href="https://www.transfermarkt.com" target="_blank" rel="noopener noreferrer">Transfermarkt</a>
-            · UEFA kulüp turnuvaları · Fotoğraf ve logolar ilgili hak sahiplerine aittir.
+            · Günün Futbolcusu her gün 00:00'da (TSİ) yenilenir · UEFA kulüp turnuvaları · Fotoğraf ve logolar ilgili hak sahiplerine aittir.
         </footer>
     </div>
 

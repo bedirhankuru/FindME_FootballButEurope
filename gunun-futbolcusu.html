@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Günün Futbolcusu | FindME Football</title>
+    <meta name="description" content="Her gün herkese aynı futbolcu: ayak, mevki, ülke, takım ve fotoğraf ipuçlarını sırayla aç, en az ipucuyla bil ve sonucunu paylaş.">
+    <meta name="theme-color" content="#050912">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23c6ff3d'/%3E%3Ccircle cx='50' cy='50' r='28' fill='%230b1224'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-daily">
+    <div class="app app--daily">
+        <header class="topbar">
+            <div class="topbar-left">
+                <a class="back-link" href="index.html" aria-label="Ana sayfaya dön">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 12H5M11 6l-6 6 6 6"/>
+                    </svg>
+                    Ana Sayfa
+                </a>
+
+                <div class="brand">
+                    <div class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" fill="#fff"/>
+                            <path d="M12 6.6l4.1 3-1.6 4.8h-5L7.9 9.6 12 6.6z" fill="#0b1224"/>
+                            <path d="M12 2.2v4.4M20.9 8.8l-4.3 2.8M18.3 19.4l-2.5-4.4M5.7 19.4l2.5-4.4M3.1 8.8l4.3 2.8" stroke="#0b1224" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+                        </svg>
+                    </div>
+                    <div class="brand-text">
+                        <h1>FindME <em>Football</em></h1>
+                        <p>Günün Futbolcusu<span class="brand-sub-extra"> · Günlük Bulmaca</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="stats" aria-label="Günlük oyun bilgileri">
+                    <div class="stat">
+                        <span class="stat-label">Gün</span>
+                        <span class="stat-value" id="statIssue">#—</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">İpucu</span>
+                        <span class="stat-value" id="statClues">1 / 5</span>
+                    </div>
+                    <div class="stat stat--streak" id="pointsStat">
+                        <span class="stat-label">Puan</span>
+                        <span class="stat-value" id="statPoints">5</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="daily-bar" aria-label="Günün bilgileri">
+            <div class="daily-bar-info">
+                <span class="daily-live"><i class="league-dot" aria-hidden="true"></i>Günlük</span>
+                <strong id="dailyDate">—</strong>
+                <span class="daily-sep" aria-hidden="true"></span>
+                <span class="daily-same">Herkese aynı futbolcu</span>
+            </div>
+            <div class="daily-reset">
+                <span>Yeni futbolcuya kalan süre</span>
+                <strong id="dailyCountdown">00:00:00</strong>
+            </div>
+        </section>
+
+        <main class="stage daily-stage">
+            <section class="puzzle-card daily-card" id="dailyCard" aria-label="Günün futbolcusu bulmaca kartı">
+                <div class="photo-panel daily-photo-panel" id="dailyPhotoPanel">
+                    <div class="photo-frame" id="dailyPhotoFrame">
+                        <img id="dailyPhoto" src="" alt="" draggable="false" hidden>
+                        <div class="photo-lock" id="photoLock" aria-hidden="true">
+                            <span class="photo-lock-step">5. İpucu</span>
+                            <span class="photo-lock-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/>
+                                    <path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/>
+                                    <circle cx="12" cy="15.2" r="1.15" fill="currentColor" stroke="none"/>
+                                </svg>
+                            </span>
+                            <strong>Fotoğraf</strong>
+                            <span class="photo-lock-sub">Son ipucu · 1 puan</span>
+                        </div>
+                    </div>
+                    <span class="photo-tag" id="dailyPhotoTag">Fotoğraf gizli</span>
+                    <div class="answer-card" id="answerCard" hidden>
+                        <div class="answer-info">
+                            <strong class="answer-name" id="answerName"></strong>
+                            <span class="answer-meta" id="answerMeta"></span>
+                        </div>
+                        <a class="answer-link" id="answerLink" href="#" target="_blank" rel="noopener noreferrer">Transfermarkt ↗</a>
+                    </div>
+                </div>
+
+                <div class="daily-clue-area">
+                    <div class="daily-progress">
+                        <div class="daily-progress-main">
+                            <span class="daily-progress-label">İpuçları</span>
+                            <div class="daily-dots" id="dailyDots" aria-hidden="true"></div>
+                            <span class="daily-progress-count" id="dailyProgressCount">1 / 5</span>
+                        </div>
+                        <button class="hint-btn" id="nextClueBtn" type="button">
+                            <span id="nextClueLabel">Sonraki ipucu: Mevki</span>
+                            <em id="nextClueCost">4 puan</em>
+                        </button>
+                    </div>
+
+                    <div class="clues daily-clues" id="dailyClues"></div>
+                </div>
+            </section>
+
+            <section class="play-area daily-play" id="dailyPlay" aria-label="Tahmin alanı">
+                <div class="guess-panel" id="guessPanel">
+                    <form class="guess-form" id="guessForm" novalidate>
+                        <label class="sr-only" for="guessInput">Futbolcu adı</label>
+                        <div class="guess-field">
+                            <span class="guess-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="6.5"/>
+                                    <path d="M20 20l-4.2-4.2"/>
+                                </svg>
+                            </span>
+                            <input class="guess-input" id="guessInput" type="text" placeholder="Futbolcuyu ara ve seç..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="guessSuggestions" aria-activedescendant="">
+                            <button class="guess-submit" id="guessSubmit" type="submit">Tahmin Et</button>
+                        </div>
+                        <div class="guess-suggestions" id="guessSuggestions" role="listbox" aria-label="Futbolcu önerileri" hidden></div>
+                    </form>
+
+                    <div class="feedback daily-feedback" id="dailyFeedback" data-state="neutral" role="status" aria-live="polite">
+                        <span class="feedback-icon" id="dailyFeedbackIcon" aria-hidden="true">i</span>
+                        <span class="feedback-text">
+                            <strong id="dailyFeedbackMain"></strong>
+                            <span id="dailyFeedbackSub"></span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="daily-play-foot">
+                    <span class="daily-wrong-list" id="dailyWrongList"></span>
+                    <div class="play-actions daily-play-actions">
+                        <button class="ghost-btn" id="giveUpBtn" type="button">Cevabı göster</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="daily-result" id="dailyResult" hidden aria-live="polite">
+                <div class="daily-result-main">
+                    <div class="daily-result-score" id="resultScore">
+                        <strong id="resultScoreValue">+3</strong>
+                        <span>puan</span>
+                    </div>
+                    <div class="daily-result-copy">
+                        <span class="daily-result-kicker" id="resultKicker">Günün sonucu</span>
+                        <h2 id="resultTitle">3. ipucunda bildin!</h2>
+                        <p id="resultSub"></p>
+                    </div>
+                </div>
+
+                <div class="daily-share">
+                    <div class="daily-share-head">
+                        <span>Sonucunu paylaş</span>
+                        <small>Cevabı söylemez, ipucu vermez</small>
+                    </div>
+                    <div class="daily-share-row">
+                        <div class="daily-share-text" id="shareText"></div>
+                        <button class="ghost-btn copy-btn" id="copyShareBtn" type="button">Kopyala</button>
+                        <a class="wa-btn" id="whatsappShareBtn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.2 8.2 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.25 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.06 0 1.22.89 2.39 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.23-.17-.48-.29z"/>
+                            </svg>
+                            WhatsApp'ta paylaş
+                        </a>
+                    </div>
+                </div>
+
+                <div class="daily-result-foot">
+                    <span class="daily-result-meta" id="resultMeta"></span>
+                    <span class="daily-reset-note">Yeni futbolcu: <strong id="resultCountdown">00:00:00</strong></span>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            Veri kaynağı: <a href="https://www.transfermarkt.com" target="_blank" rel="noopener noreferrer">Transfermarkt</a>
+             · Her gün 00:00'da (TSİ) yeni futbolcu · Fotoğraf ve logolar ilgili hak sahiplerine aittir.
+        </footer>
+    </div>
+
+    <canvas id="confetti" aria-hidden="true"></canvas>
+
+    <script src="data/players.js"></script>
+    <script src="daily.js"></script>
+</body>
+</html>
